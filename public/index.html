@@ -160,6 +160,8 @@ dialog>*+*{margin-top:14px}dialog h2{font-size:20px}dialog h3{font-size:16px}dia
 .time{height:6px;border-radius:3px;overflow:hidden;background:var(--peer)}
 .time i{display:block;height:100%;width:100%;transform-origin:left;background:var(--me-t)}
 .time.low i{background:var(--ink)}
+/* solo keeps your color on the keys, so the clock says for itself whose time it is */
+#app[data-turn="1"] .time:not(.low) i{background:var(--blue-t)}
 .bw{flex:1;min-height:270px;container-type:size;display:grid;place-items:center;position:relative}
 .board{position:relative;width:min(100cqw,100cqh);aspect-ratio:1;container-type:inline-size;display:grid;grid-template:repeat(9,minmax(0,1fr))/repeat(9,minmax(0,1fr));border:2px solid var(--rule);background:var(--cell);transition:opacity .15s}
 #app[data-lock] .board{opacity:.45}
@@ -270,6 +272,19 @@ dialog>*+*{margin-top:14px}dialog h2{font-size:20px}dialog h3{font-size:16px}dia
 @media(max-width:859px) and (max-height:700px){.way{min-height:60px;padding:7px 14px}#front{gap:8px}#resume{min-height:48px}.say{min-height:40px;font-size:15px;line-height:20px}.pad button{height:52px}#play{gap:8px}.way b{font-size:18px}.way small{font-size:14px}#app[data-view=home][data-page=front] #lead{font-size:16px}#app[data-page=bot] #lvNote{display:none}}
 @media(max-width:400px){#inRoom .row{align-items:center}#app[data-mode=duel] #menuT,#menuT span,#app[data-mode=duel]:not([data-over]) #round{display:none}#menu,#app[data-mode=race] #menu{padding:4px 8px;min-width:44px;justify-content:center}#bigCode{font-size:34px}.bar .row{gap:6px}#app[data-mode=duel] .score span{display:none}.bar .btn.small{padding:4px 10px}.cast{gap:14px 8px}.cast button{font-size:14px}}
 @media(max-width:859px) and (max-height:700px){#app[data-view=play] #edge{height:6px}#app[data-view=play] .mid{padding-top:12px}}
+/* solo has three things to choose: on phones they sit closer together, so all of them and Start fit */
+@media(max-width:859px) and (max-height:800px){#app[data-view=home][data-page=bot] #lvNote{display:none}#app[data-view=home][data-page=bot] #home{gap:12px}#app[data-view=home][data-page=bot] .seg button{min-height:44px}#app[data-view=home][data-page=bot] legend{margin-bottom:6px}}
+/* and on a short phone "Change avatar" goes beside the picture instead of under it */
+@media(max-width:859px) and (max-height:700px){
+  #app[data-view=home][data-page=bot] .side{display:grid;grid-template-columns:48px minmax(0,162px);justify-content:center;align-content:center;align-items:center;gap:6px 10px;padding:8px 10px}
+  #app[data-view=home][data-page=bot] .fig{grid-area:1/1;width:48px;margin:0}#app[data-view=home][data-page=bot] .chg{grid-area:1/2;margin:0;padding:0 4px;line-height:1.2}#app[data-view=home][data-page=bot] .who{grid-area:2/1/3/3}
+}
+@media(max-width:859px) and (max-height:600px){#app[data-view=home][data-page=bot] .who label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+/* wide but short, like a big phone held sideways: every choice fits beside the players, and Start always shows */
+@media(min-width:860px) and (max-height:600px){
+  #app[data-view=home]:is([data-page=bot],[data-page=duel]){min-height:0}#app[data-view=home]:is([data-page=bot],[data-page=duel]) .mid{padding:12px 20px 0}#app[data-view=home]:is([data-page=bot],[data-page=duel]) #home{gap:12px}#app[data-view=home]:is([data-page=bot],[data-page=duel]) .act{position:sticky;bottom:0;z-index:3;padding:4px 0 10px;background:var(--bg)}#app[data-view=home]:is([data-page=bot],[data-page=duel]) #home::after{margin-bottom:-12px}
+}
+@media(min-width:860px) and (max-height:530px){#app[data-view=home]:is([data-page=bot],[data-page=duel]) .note{display:none}#app[data-view=home]:is([data-page=bot],[data-page=duel]) .seg button{min-height:44px}#app[data-view=home]:is([data-page=bot],[data-page=duel]) legend{margin-bottom:6px}}
 /* small phones: less air, short labels, nothing wrapping onto a second line */
 @media(max-width:359px),(max-width:859px) and (max-height:600px){
   #app{min-height:500px}#app[data-view=home] .side{padding:8px}.chg{margin-top:6px}.say{min-height:40px;font-size:15px;line-height:20px}#app[data-view=home] .fig{width:48px}
@@ -329,8 +344,8 @@ dialog>*+*{margin-top:14px}dialog h2{font-size:20px}dialog h3{font-size:16px}dia
       </div>
 
       <fieldset id="lvBox" hidden><legend id="lvT">Puzzle</legend><div class="seg" id="levels"></div><p class="note" id="lvNote"></p></fieldset>
-      <fieldset id="ckBox" hidden><legend>Time per turn</legend><div class="seg" id="clocks"></div></fieldset>
       <fieldset id="botBox" hidden><legend>How good is the computer?</legend><div class="seg" id="bots"></div><p class="note" id="botNote"></p></fieldset>
+      <fieldset id="ckBox" hidden><legend>Time per turn</legend><div class="seg" id="clocks"></div></fieldset>
       <div id="rxRoom" hidden><p class="cap">Send a reaction</p><div class="rx"></div></div>
       <p class="note" id="claudeNote" hidden>Your friend opens this same page while signed in to Claude, after you invite them by name from Share. Someone who only has a public link can play on one screen, but can’t join rooms.</p>
       <div class="act" id="act" hidden><button class="btn wide" id="start">Start game</button><button class="btn wide" id="go" hidden>Start race</button></div>
@@ -667,9 +682,9 @@ const open=()=>{view('play');document.querySelector('.b .tag').textContent=solo(
 
 /* ---------- same-screen duel ---------- */
 const typed=p=>$('name'+p).value.trim().slice(0,14)||COLOUR[p];
-// With a bot (0 easy to 2 hard) the computer is Blue, shown as avatar rv, and there is no clock.
+// With a bot (0 easy to 2 hard) the computer is Blue, shown as avatar rv.
 const startDuel=(first=0,wins=[0,0],bot=null,rv=pref.rv)=>{
-  const g=generate(LV[pref.lv][1]),vs=okBot(bot),limit=vs?0:pref.clock;
+  const g=generate(LV[pref.lv][1]),vs=okBot(bot),limit=pref.clock;
   swap(()=>{
     S={mode:'duel',lv:pref.lv,...g,val:g.puz.slice(),own:Array(81).fill(-1),notes:Array(81).fill(0),turn:first,first,score:[0,0],limit,left:limit*1000,names:[typed(0),vs?CAST[rv].name:typed(1)],wins,over:null,...vs&&{bot,rv,think:null}};
     open();say(`${solo()&&!first?'You go':S.names[first]+' goes'} first.${botTurn()?'':' Pick an empty cell, then a number.'}`);saveDuel();cells[sel].focus({preventScroll:true});
@@ -902,7 +917,7 @@ const drawLobby=()=>{
   app.dataset.page=at;app.dataset.mode=on?'race':'duel';
   if(inside)app.dataset.room=played?'wins':'';else delete app.dataset.room;
   document.querySelector('#home h1').hidden=at!=='front';show('back',at!=='front');show('pageT',at!=='front');show('front',at==='front');
-  show('doors',at==='race');show('inRoom',inside&&!two);show('lvBox',local||host||two);show('ckBox',at==='duel');show('botBox',bot);show('rxRoom',two&&!net.gone);
+  show('doors',at==='race');show('inRoom',inside&&!two);show('lvBox',local||host||two);show('ckBox',local);show('botBox',bot);show('rxRoom',two&&!net.gone);
   show('act',local||host);show('start',local);show('go',host);show('claudeNote',on&&room&&!web&&!two);
   const back=!inside?'Back':host?'Close':net?'Leave':'Cancel',title=bot?'Play solo':at==='duel'?'Same screen':at==='race'?'Play online':two?`Room ${room.code}`:host?'Your room':'Joining';
   if($('backT').textContent!==back)$('backT').textContent=back;if($('pageT').textContent!==title)$('pageT').textContent=title;
@@ -1070,7 +1085,7 @@ addEventListener('keydown',e=>{
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
 let last=now(),wasLocked=false,wasLive=true,lastSync=0,lastSec=-1;
 setInterval(()=>{
-  const t=now(),dt=t-last;last=t;
+  const t=now(),dt=Math.min(t-last,1000);last=t; // a phone that slept has not used up the turn
   if(room&&t-lastSync>450){lastSync=t;sync()}
   if(!S||S.over||app.dataset.view!=='play')return;
   if(S.mode==='duel'){
