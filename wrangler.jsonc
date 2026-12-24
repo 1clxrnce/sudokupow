@@ -1,6 +1,6 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
-  "name": "sudokupow",
+  "name": "sudoturf",
   "main": "src/worker.js",
   "compatibility_date": "2026-12-01",
   // The page itself is plain files. Only /ws/* runs code.
