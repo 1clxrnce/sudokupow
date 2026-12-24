@@ -374,8 +374,6 @@ dialog>*+*{margin-top:14px}dialog h2{font-size:20px}dialog h3{font-size:16px}dia
 .wd i{position:absolute;left:50%;top:42%;width:250vmax;height:250vmax;margin:-125vmax;background:repeating-conic-gradient(color-mix(in srgb,var(--t) 52%,#0a1122) 0 9deg,color-mix(in srgb,var(--t) 26%,#0a1122) 9deg 18deg)}
 .wa{position:relative;flex:none;width:min(116vw,900px,(100dvh - 200px)*1.351)}
 .wa svg{display:block;width:100%;aspect-ratio:50/37;overflow:visible;fill:#fff}
-#win .t{fill:var(--t)}#win .h{fill:var(--h)}#win .i{fill:var(--i)}#win .l{fill:none;stroke:var(--t);stroke-width:1.8;stroke-linecap:round}
-#win .wo *{fill:var(--i);stroke:var(--i);stroke-width:2;stroke-linejoin:round}
 .wh,.wg,.wj{transform-box:fill-box;transform-origin:center}
 .wg{stroke:var(--i);stroke-width:34;stroke-miterlimit:6;paint-order:stroke;stroke-linejoin:miter}
 #win .sc:not(.i){stroke:var(--i);stroke-width:4}
@@ -386,6 +384,57 @@ dialog>*+*{margin-top:14px}dialog h2{font-size:20px}dialog h3{font-size:16px}dia
 .wr .btn{min-width:140px;background:#fff;color:#15191f}.wr .btn.alt{background:#0a1122;color:#fff;box-shadow:inset 0 0 0 1px #ffffffb0}
 @media(hover:hover){.wr .btn:hover:not(:disabled){background:#dfe4ee}.wr .btn.alt:hover:not(:disabled){background:#25304a}}
 @media(orientation:landscape) and (max-height:520px){#win{--pw:48vw;display:grid;grid-template:"a s" 1fr "a r" 1fr/auto minmax(170px,1fr);gap:12px 16px;place-items:center}.wa{grid-area:a;width:min(58vw,(100dvh - 24px)*1.351)}#winS{grid-area:s;align-self:end;font-size:17px}.wr{grid-area:r;align-self:start}}
+/* the drawn heads on the win screen */
+#win .t{fill:var(--t)}#win .h{fill:var(--h)}#win .i{fill:var(--i)}#win .l{fill:none;stroke:var(--t);stroke-width:1.8;stroke-linecap:round}
+#win .wo *{fill:var(--i);stroke:var(--i);stroke-width:2;stroke-linejoin:round}
+/* the front page: a bar on top, the board with its two players, and the buttons */
+#hero,.links{display:none}
+#app[data-view=home][data-page=front] #home{height:100%;max-width:440px;gap:18px}
+#app[data-view=home][data-page=front] .top{gap:8px;margin:0}#app[data-view=home][data-page=front] h1{font-size:clamp(22px,6.4vw,30px);letter-spacing:-.03em}
+#app[data-view=home][data-page=front] #netSay:empty{display:none}
+#app[data-view=home][data-page=front] .links{display:flex;gap:2px;margin-right:-10px}
+.link{min-height:44px;padding:0 10px;border-radius:8px;font-weight:600;font-size:15px;text-decoration:none}
+#app[data-view=home][data-page=front] #lead{max-width:none;margin-top:auto;font-size:16px;line-height:1.4;text-wrap:balance}#lead b{display:block;margin-bottom:4px;font-size:30px;font-weight:700;letter-spacing:-.02em;line-height:1.15;color:#fff}
+#front{gap:12px;margin-bottom:auto}
+.way,#front #resume{border-radius:10px;color:#fff;background:#33476f;box-shadow:inset 0 -4px 0 #0000003d;transition:background-color .12s,translate .12s}
+.way{gap:16px;min-height:76px;padding:10px 14px 14px 18px}.way>svg:last-child{margin-left:-10px}
+.way b{font-size:21px;font-weight:700}.way small{font-size:15px;color:#e4ebf8}
+.way svg{color:#fff}.way .ic{width:38px;height:38px}
+#front #resume,#resume[hidden]~#mBot{background:var(--blue)}
+#front #resume{min-height:64px;padding:8px 18px 12px;font-size:19px;font-weight:700}#front #resume small{font-weight:600}
+#front :is(.way,#resume):active{translate:0 2px;box-shadow:inset 0 -2px 0 #0000003d}
+@media(hover:hover){.way:hover{background:#40578a}#front #resume:hover,#resume[hidden]~#mBot:hover{background:#4a7cc8}.link:hover{background:#ffffff1f}}
+/* the picture. Phones: a player on each side of the board */
+#hero{cursor:pointer;container-type:size;flex:1 1 0;min-height:0;max-height:min(56vw,300px);--t:var(--red)}
+#match{height:100%;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px}
+#mini{display:block;width:min(100cqh,56cqw);border-radius:6px;font:500 62px/1 "Libre Franklin","Franklin Gothic Medium",system-ui,sans-serif;text-anchor:middle;fill:#15191f;stroke:none}
+#mini path:not([fill],.m0,.m1){fill:none;stroke:#c3ccda;stroke-width:3}#mini path.k:not([fill]){stroke:#2c4268;stroke-width:7}.m0{fill:var(--red)}.m1{fill:var(--blue)}
+.pl{display:grid;justify-items:center;gap:4px;text-align:center;line-height:1.2}.pl .av{width:min(56px,100%)}.pl b{max-width:100%;font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pl i{font-style:normal;font-size:20px;font-weight:700}.pl i:empty{display:none}
+#pl0{order:-1;--t:var(--red)}#pl1{order:1;--t:var(--blue)}
+@media(max-width:359px){#app[data-view=home][data-page=front] h1{font-size:20px}.link{padding:0 7px;font-size:14px}#app[data-view=home][data-page=front] .links{gap:0;margin-right:-7px}}
+@media(max-width:380px),(min-width:560px) and (max-width:759px){.way{gap:14px;padding-inline:14px 12px}.way .ic{width:30px;height:30px}#front #resume{padding-inline:14px}}
+@media(max-width:559px) and (min-height:700px){#app[data-view=home][data-page=front] #hero{display:block}}
+@media(max-width:559px) and (max-height:700px){.way{min-height:62px;padding-block:6px 10px}#front{gap:10px}#front #resume{min-height:54px}#lead b{font-size:26px}}
+/* wider: the board on the left with a player above and below it, the buttons on the right */
+@media(min-width:560px){
+  #app[data-view=home][data-page=front]{height:100%}
+  #app[data-view=home][data-page=front] .mid{padding:16px 24px}
+  #app[data-view=home][data-page=front] #home{display:grid;grid-template:"t t" auto ". ." 0 "h ." minmax(0,1fr) "h l" auto "h f" auto "h ." minmax(0,1fr)/minmax(0,1fr) clamp(290px,40vw,410px);gap:0 clamp(20px,5vw,64px);max-width:1040px}
+  .top{grid-area:t}#app[data-view=home][data-page=front] #lead{grid-area:l;margin:0 0 18px;font-size:17px}#lead b{font-size:clamp(28px,3.4vw,40px)}
+  #front{grid-area:f;margin:0}#netSay{grid-area:2/1/3/3}
+  #app[data-view=home][data-page=front] #hero{display:block}#hero{grid-area:h;align-self:center;justify-self:center;width:min(100%,100svh - 212px);max-height:none;container-type:normal}
+  #match{height:auto;grid-template-columns:minmax(0,1fr);gap:10px}#mini{width:100%}
+  .pl{grid-template-columns:auto minmax(0,1fr) auto;align-items:center;justify-items:start;gap:10px;text-align:left}.pl .av{width:38px}.pl b{font-size:17px}.pl i{padding:0 10px;border-radius:6px;background:var(--t);line-height:32px}
+  #pl0{order:1}#pl1{order:-1}
+}
+@media(min-width:560px) and (max-height:640px){.way{min-height:62px;padding-block:6px 10px}#front{gap:10px}#front #resume{min-height:54px}#app[data-view=home][data-page=front] #lead{margin-bottom:12px;font-size:16px}}
+@media(min-width:1500px) and (min-height:820px){#app[data-view=home][data-page=front] #home{max-width:1320px;grid-template-columns:minmax(0,1fr) 480px}.way{min-height:92px}.way b{font-size:25px}.way small{font-size:17px}#front{gap:16px}#lead b{font-size:48px}#app[data-view=home][data-page=front] #lead{font-size:20px;margin-bottom:26px}}
+/* a phone on its side: no words, no players, just the board and the buttons */
+@media(min-width:560px) and (max-height:500px){
+  #app[data-view=home][data-page=front]{min-height:0}#app[data-view=home][data-page=front] .mid{padding:6px 24px}
+  #app[data-view=home][data-page=front] #lead,.pl{display:none}#hero{width:min(100%,100svh - 70px)}
+  #front{gap:6px}.way{min-height:46px;padding:2px 16px 5px;gap:14px}.way b{font-size:17px;line-height:1.15}.way small{font-size:13px;line-height:1.2}.way .ic{width:26px;height:26px}#front #resume{min-height:44px;padding:2px 16px 5px;font-size:16px}
+}
 [data-fx=calm] :is(*,*::before,*::after){animation:none!important;transition:none!important}
 </style>
 </head>
@@ -410,16 +459,17 @@ dialog>*+*{margin-top:14px}dialog h2{font-size:20px}dialog h3{font-size:16px}dia
 
   <section class="mid">
     <div id="home">
-      <div class="top"><button class="btn alt small" id="back" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 5.500L8 12l6.500 6.500" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="backT">Back</span></button><h1>Sudokupow</h1><h2 id="pageT" tabindex="-1" hidden></h2><button class="btn alt small icon" id="gear" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.19 10.24L22.09 10.48L22.09 13.52L19.19 13.76L18.33 15.84L20.21 18.05L18.05 20.21L15.84 18.33L13.76 19.19L13.52 22.09L10.48 22.09L10.24 19.19L8.16 18.33L5.95 20.21L3.79 18.05L5.67 15.84L4.81 13.76L1.91 13.52L1.91 10.48L4.81 10.24L5.67 8.16L3.79 5.95L5.95 3.79L8.16 5.67L10.24 4.81L10.48 1.91L13.52 1.91L13.76 4.81L15.84 5.67L18.05 3.79L20.21 5.95L18.33 8.16Z M15.200 12a3.200 3.200 0 1 0 -6.400 0a3.200 3.200 0 1 0 6.400 0Z" fill="currentColor" fill-rule="evenodd" stroke="currentColor" stroke-width="1" stroke-linejoin="round"/></svg></button></div>
+      <div class="top"><button class="btn alt small" id="back" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 5.500L8 12l6.500 6.500" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="backT">Back</span></button><h1>Sudokupow</h1><h2 id="pageT" tabindex="-1" hidden></h2><div class="links"><button class="link" id="helpBtn">How to play</button><button class="link" id="setBtn">Settings</button></div><button class="btn alt small icon" id="gear" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.19 10.24L22.09 10.48L22.09 13.52L19.19 13.76L18.33 15.84L20.21 18.05L18.05 20.21L15.84 18.33L13.76 19.19L13.52 22.09L10.48 22.09L10.24 19.19L8.16 18.33L5.95 20.21L3.79 18.05L5.67 15.84L4.81 13.76L1.91 13.52L1.91 10.48L4.81 10.24L5.67 8.16L3.79 5.95L5.95 3.79L8.16 5.67L10.24 4.81L10.48 1.91L13.52 1.91L13.76 4.81L15.84 5.67L18.05 3.79L20.21 5.95L18.33 8.16Z M15.200 12a3.200 3.200 0 1 0 -6.400 0a3.200 3.200 0 1 0 6.400 0Z" fill="currentColor" fill-rule="evenodd" stroke="currentColor" stroke-width="1" stroke-linejoin="round"/></svg></button></div>
       <p id="netSay" role="status"></p>
-      <p id="lead">Sudoku for two. Every number you place claims its cell for your color.</p>
+      <p id="lead"><b>Sudoku for two.</b> Every number you place claims its cell for your color.</p>
 
+      <div id="hero" aria-hidden="true"><div id="match"><div class="pl" id="pl1"></div><svg id="mini" viewBox="0 0 900 900"></svg><div class="pl" id="pl0"></div></div></div>
       <div id="front" class="box">
         <button class="btn" id="resume" hidden><span>Continue your game</span><small id="resumeS"></small></button>
         <button class="way" id="mBot"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor"><circle cx="12" cy="7.5" r="4.2"/><path d="M4.0 20.9c0-5.5 3.4-8.0 8.0-8.0s8.0 2.5 8.0 8.0z"/></g></svg><span><b>Play solo</b><small>Against the computer</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         <button class="way" id="mDuel"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor"><circle cx="7" cy="8.5" r="3.2"/><path d="M0.9 18.7c0-4.2 2.6-6.1 6.1-6.1s6.1 1.9 6.1 6.1z"/><circle cx="17" cy="8.5" r="3.2"/><path d="M10.9 18.7c0-4.2 2.6-6.1 6.1-6.1s6.1 1.9 6.1 6.1z"/></g></svg><span><b>Same screen</b><small>Two players, one device</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         <button class="way" id="mRace"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></g></svg><span><b>Play online</b><small>Two players, two devices</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-        <div class="links"><button class="link" id="helpBtn">How to play</button><button class="link" id="setBtn">Settings</button></div>
+        
       </div>
 
       <div id="doors" class="box" hidden>
@@ -675,17 +725,20 @@ const BIG={W:['M0 12L52 4L66 146L88 58L126 52L142 138L158-4L212-12L178 248L118 2
   I:['M22 10L88 0L76 254L10 264Z',94],
   N:['M12 12L66 4L108 128L114 0L168-8L152 250L102 256L60 126L50 260L-4 268Z',170],
   S:['M150 4L144 64L74 74L72 98L130 92L152 118L142 212L108 246L6 262L12 202L84 190L88 156L30 162L8 136L18 50L48 20Z',156]};
+// a whole head with a black outline and plain eyes
+const headArt=k=>{const head=CAST[k].art.replace(/^<circle[^>]*>/,''),[,,d,h]=CLOSE[k],[c,a,b]=k===7?['',1.5,1.5]:k===6?[' i',2.7,2.7]:[' i',1.35,1.75];
+  return`<g class="wo">${head}</g>${head}${[-1,1].map(m=>`<ellipse class="eye${c}" cx="${24+m*d}" cy="${h}" rx="${a}" ry="${b}"/>`).join('')}`};
 const BEAT=440;let winAt=0,winT=0;
 const winOpen=()=>!$('win').hidden;
 const shutWin=()=>{clearTimeout(winT);if(!winOpen())return;$('win').hidden=true;$('winArt').innerHTML='';hush();if(!dlg())app.removeAttribute('aria-hidden')};
 const showWin=(p,ms)=>{clearTimeout(winT);const g=S;winT=setTimeout(()=>{
   if(S!==g||!S?.over||document.hidden&&!full())return;
   const me=S.mode==='race'||solo(),name=me?'You':S.names[p],word=name==='You'?'WIN':'WINS',k=who[p],w=$('win'),all=[...word].reduce((n,c)=>n+BIG[c][1],0)*1.14;
-  const head=CAST[k].art.replace(/^<circle[^>]*>/,''),[,,d,h]=CLOSE[k],[c,a,b]=k===7?['',1.5,1.5]:k===6?[' class="i"',2.7,2.7]:[' class="i"',1.35,1.75];let x=500-all/2;
+  let x=500-all/2;
   w.dataset.p=p;w.style.setProperty('--len',name.length);$('winN').textContent=name;$('winW').textContent=word==='WIN'?' win':' wins';$('winS').textContent=$('overS').textContent;$('winAgain').hidden=$('again').disabled;
   $('winArt').innerHTML=`<g transform="translate(500 318)rotate(-6)scale(.86)translate(-1200 -210)"><g class="wb"><clipPath id="wc"><path d="${TORN.open}"/></clipPath><path d="${TORN.paper}"/><path class="i" d="${TORN.band}"/><g clip-path="url(#wc)"><path class="t" d="M-760-80H3160V500H-760Z"/>${RUSH}</g></g></g>`
     +SCRAP.map(([x,y,,,q],n)=>`<g transform="translate(${x-700} ${y+110})scale(1.5)"><path class="sc${n%3===1?' i':''}" d="${q}"/></g>`).join('')
-    +`<g transform="translate(500 292)scale(15.500)translate(-24 -23.500)"><g class="wh"><g class="wo">${head}</g>${head}${[-1,1].map(m=>`<ellipse${c} cx="${24+m*d}" cy="${h}" rx="${a}" ry="${b}"/>`).join('')}</g></g>`
+    +`<g transform="translate(500 292)scale(15.500)translate(-24 -23.500)"><g class="wh">${headArt(k)}</g></g>`
     +[...word].map((c,n)=>{const at=x;x+=BIG[c][1]*1.14;return`<g transform="translate(${at} ${448-n*9})scale(1.080)"><g class="wj"><path class="wg" d="${BIG[c][0]}"/></g></g>`}).join('');
   w.hidden=false;winAt=now();app.setAttribute('aria-hidden','true');$($('winAgain').hidden?'winShut':'winAgain').focus({preventScroll:true});
   const one=(q,k,o)=>w.querySelectorAll(q).forEach((e,n)=>an(e,k,{fill:'backwards',easing:'cubic-bezier(.2,.8,.3,1)',...o,delay:(o.delay??0)+n*(o.step??0)})),t=BEAT;
@@ -711,6 +764,18 @@ addEventListener('keydown',e=>{
   if(e.key==='Escape'){e.preventDefault();shutWin();$('again').focus({preventScroll:true})}
   if(e.key==='Tab'){e.preventDefault();const to=document.activeElement===$('winShut')&&!$('winAgain').hidden?'winAgain':'winShut';$(to).focus()}
 },true);
+
+/* ---------- the front page ----------
+   The board shows the game you can continue. Without one it shows a made-up game. */
+const heroIn=()=>{
+  const d=store.get('duel',null),ok=okDuel(d),V=ok?d.val:[...'093004710046507932071239400400003620730026184060081357104000890689000273000608541'].map(Number),O=ok?d.own:[...'.1...10...1...0..0..00............1.....01....1..1.1.10.0...11..0....0.0........0'].map(c=>c==='.'?-1:+c);
+  $('mini').innerHTML='<path fill="#fff" d="M0 0h900v900H0z"/>'+V.map((v,i)=>{const x=i%9*100,y=(i/9|0)*100,o=O[i];return v?(o<0?'':`<path class="m${o?1:0}" d="M${x} ${y}h100v100h-100z"/>`)+`<text x="${x+50}" y="${y+72}"${o<0?'':' fill="#fff"'}>${+v}</text>`:''}).join('')
+    +[1,2,3,4,5,6,7,8].map(k=>`<path class="${k%3?'':'k'}" d="M${k*100} 0V900M0 ${k*100}H900"/>`).join('');
+  [0,1].forEach(p=>{const e=$('pl'+p);e.innerHTML=avatar(p&&ok&&d.bot!=null?d.rv:pref.ch[p])+'<b></b><i></i>';e.children[1].textContent=ok?d.names[p]:p?'Rival':'You';e.children[2].textContent=ok?minus(d.score[p]):''});
+  if(booted)rise($('home'));
+};
+// a press on the picture does what the first button does
+$('hero').addEventListener('click',()=>$($('resume').hidden?'mBot':'resume').click());
 
 /* ---------- the computer player ---------- */
 // Name, how often it slips, how often it spots a cell that finishes something, how often it avoids setting one up for you.
@@ -1233,7 +1298,7 @@ const goTo=p=>{
   if(p!=='race'){invited=false;flashMsg=''}
   page=p;const d=store.get('duel',null),ok=okDuel(d);show('resume',ok);if(ok)$('resumeS').textContent=`${d.names[0]} ${minus(d.score[0])}, ${d.names[1]} ${minus(d.score[1])}`;
   if(p==='bot')botNote();
-  drawLobby();scrollTo(0,0);$('home').parentNode.scrollTop=0;if(booted){rise($('home'));if(p!=='front')$('pageT').focus({preventScroll:true})}
+  drawLobby();scrollTo(0,0);$('home').parentNode.scrollTop=0;if(p==='front')heroIn();else if(booted){rise($('home'));$('pageT').focus({preventScroll:true})}
 };
 const invite=c=>{goTo('race');invited=true;flashMsg='';$('code').value=c;drawLobby()};
 const goBack=()=>{
