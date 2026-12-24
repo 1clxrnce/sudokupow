@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <title>Sudokupow</title>
 <meta name="claude:search" content="Sudokupow, a 1v1 Sudoku game for two people, or for one against the computer. Players take turns on a shared board, claim cells in red or blue and score bonuses for finishing rows, columns and boxes. Online, two people race to solve the same puzzle first and can send quick emoji reactions. Deep navy with a white board, muted red and blue, and simple flat avatars, light and dark. Also called Sudoku versus, Sudoku battle or multiplayer Sudoku.">
+<meta name="description" content="Sudoku for two. Take turns on one board, play against the computer, or race a friend online.">
+<meta property="og:title" content="Sudokupow">
+<meta property="og:description" content="Sudoku for two. Take turns on one board, play against the computer, or race a friend online.">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#1b2f54"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#101b33">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23101b33'/%3E%3Crect x='1.5' y='1.5' width='4' height='4' fill='%23fff'/%3E%3Crect x='6.0' y='1.5' width='4' height='4' fill='%23fff'/%3E%3Crect x='10.5' y='1.5' width='4' height='4' fill='%236f9be0'/%3E%3Crect x='1.5' y='6.0' width='4' height='4' fill='%23d9695d'/%3E%3Crect x='6.0' y='6.0' width='4' height='4' fill='%23fff'/%3E%3Crect x='10.5' y='6.0' width='4' height='4' fill='%23fff'/%3E%3Crect x='1.5' y='10.5' width='4' height='4' fill='%23fff'/%3E%3Crect x='6.0' y='10.5' width='4' height='4' fill='%23fff'/%3E%3Crect x='10.5' y='10.5' width='4' height='4' fill='%23fff'/%3E%3C/svg%3E">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;700&display=swap">
 <style>
@@ -32,8 +37,8 @@ button{cursor:pointer;border:0;background:none;touch-action:manipulation;user-se
 #app[data-me="1"]{--me:var(--blue);--me-t:var(--blue-t)}
 /* players: a card each beside the sheet. The one whose turn it is, or who won, is filled in */
 .side{position:relative;align-self:center;width:min(100% - 24px,236px);display:flex;flex-direction:column;align-items:center;text-align:center;padding:24px 16px;gap:4px;border-radius:12px;color:#fff;transition:background-color .25s;--t:var(--red);--h:#e3aca5;--soft:#c8d3e6;--rule:#ffffff94;--tt:#fff}
-.a{grid-area:a;justify-self:end;margin-right:clamp(12px,3vw,40px)}
-.b{grid-area:b;justify-self:start;margin-left:clamp(12px,3vw,40px);--t:var(--blue);--h:#a9bfe0}
+.a{grid-area:a;justify-self:end;margin-right:clamp(12px,100% - 248px,40px)}
+.b{grid-area:b;justify-self:start;margin-left:clamp(12px,100% - 248px,40px);--t:var(--blue);--h:#a9bfe0}
 .fig{order:-1;width:116px;margin-bottom:12px;touch-action:manipulation}
 .side:not([data-empty]) :is(.fig,.bud) svg{border-radius:50%;box-shadow:0 0 0 3px #fff}
 .fig svg,.bud svg,.cast svg{display:block;width:100%;pointer-events:none}
@@ -142,7 +147,7 @@ dialog>*+*{margin-top:14px}dialog h2{font-size:20px}dialog h3{font-size:16px}dia
 #app[data-turn="1"] .board,#app[data-view=play][data-mode=race][data-me="1"] .board,#app[data-win="1"] .board{--fr:#7fa8ea}
 /* the winner takes the stage */
 #app[data-view=play][data-win="0"]{background:#74281f}#app[data-view=play][data-win="1"]{background:#234c88}
-#app[data-view=play][data-win] :is(#overT,#overS,#round){color:#fff}#app[data-view=play][data-win] .side{--soft:#fff;--tt:#fff}#app[data-view=play][data-win] .side .nm{color:#fff}
+#app[data-view=play][data-win] :is(#overT,#overS,#overN,#round){color:#fff}#app[data-view=play][data-win] .side{--soft:#fff;--tt:#fff}#app[data-view=play][data-win] .side .nm{color:#fff}
 #app[data-view=play][data-win] #again{background:#fff;color:#15191f}#app[data-view=play][data-win] .btn.alt{--rule:#ffffffb0}
 #app[data-view=play][data-win] #edge{display:none}
 /* who is ahead, and by how much: the line between the colors moves with every point */
@@ -178,7 +183,11 @@ dialog>*+*{margin-top:14px}dialog h2{font-size:20px}dialog h3{font-size:16px}dia
 .cur{position:absolute;left:0;top:0;width:calc(100%/9);height:calc(100%/9);pointer-events:none;z-index:6;transition:transform .12s ease-out}
 .cur i{position:absolute;inset:0;border:3px solid var(--me-t);background:color-mix(in srgb,var(--me) 14%,transparent)}
 .cur.on i{border-color:var(--ink);box-shadow:inset 0 0 0 2px var(--cell);background:none}
-.n{display:grid;grid-template-columns:repeat(3,1fr);width:100%;height:100%;font-size:2.9cqw;color:var(--soft);place-items:center;padding:3%}
+/* the last move: a white corner on the number that landed, a small cross where one did not */
+.last{position:absolute;left:0;top:0;width:calc(100%/9);height:calc(100%/9);pointer-events:none;z-index:5}
+.last i{position:absolute;right:7%;top:7%;width:26%;height:26%;background:#fff;clip-path:polygon(0 0,100% 0,100% 100%)}
+.last.no i{left:calc(8% + var(--x)*31.5%);top:calc(8% + var(--y)*31.5%);width:21%;height:21%;background:var(--ink);clip-path:polygon(16% 0,50% 34%,84% 0,100% 16%,66% 50%,100% 84%,84% 100%,50% 66%,16% 100%,0 84%,34% 50%,0 16%)}
+.n{display:grid;grid-template:repeat(3,minmax(0,1fr))/repeat(3,minmax(0,1fr));width:100%;height:100%;font-size:3.3cqw;line-height:1;color:var(--soft);place-items:center;padding:3%}
 .n i{font-style:normal}
 /* a prize: this cell finishes a row, column or box */
 .w{font-style:normal;font-weight:700;font-size:max(13px,3.5cqw);line-height:1;padding:.3em .24em;border-radius:99px;color:var(--me-t);box-shadow:inset 0 0 0 1.5px var(--me-t);pointer-events:none;letter-spacing:-.02em}
@@ -195,15 +204,19 @@ dialog>*+*{margin-top:14px}dialog h2{font-size:20px}dialog h3{font-size:16px}dia
 .pad button[aria-disabled=true]{background:var(--peer);color:var(--soft);cursor:default}
 /* the computer is thinking: your keys wait, but stay yours */
 #app[data-me="0"][data-turn="1"] .pad button{background:var(--me);color:#fff;opacity:.4}
+/* notes on: these keys only write small, so they do not look like the ones that play */
+#app[data-note] .pad button:not([aria-disabled=true]){background:none;box-shadow:inset 0 0 0 2px var(--me-t);color:var(--ink);opacity:1}#app[data-note] .pad button[aria-disabled=true]{background:var(--peer);color:var(--soft);opacity:1}
+@media(hover:hover){#app[data-note] .pad button:hover:not([aria-disabled=true]){background:color-mix(in srgb,var(--me) 35%,transparent)}}
+#app[data-note] .pad .num{font-size:22px;font-weight:400}
 #lock{position:absolute;inset:0;border-radius:6px;overflow:hidden;background:var(--peer);display:grid;place-items:center;font-size:18px;font-weight:600}
 #lock i{position:absolute;inset:0;background:var(--same);transform-origin:left}
 #lock span{position:relative}
 #app[data-over] .bw{min-height:170px}
 #over{text-align:center;display:grid;gap:10px;justify-items:center;padding-bottom:8px}
 #overT{font-size:clamp(28px,5vw,38px);letter-spacing:-.02em;overflow-wrap:anywhere}
-#overS{color:var(--soft);margin-bottom:6px}
+#overS,#overN{color:var(--soft);margin-bottom:6px}#overN{font-size:15px}#overS:has(+#overN:not([hidden])){margin-bottom:-6px}
 #app[data-win="0"]{--go:var(--red);--go-t:var(--red-t)}#app[data-win="0"] #overT{color:var(--red-t)}#app[data-win="1"] #overT{color:var(--blue-t)}
-#app:is([data-win="0"],[data-win="1"]) .time{visibility:hidden}
+#app[data-over] .time{visibility:hidden}
 /* the front page: the name and three buttons, in the middle of the ground */
 #lead{display:none}
 .top h1{flex:1;font-size:clamp(44px,5vw,64px);font-weight:700;letter-spacing:-.035em;line-height:1}
@@ -297,6 +310,42 @@ dialog>*+*{margin-top:14px}dialog h2{font-size:20px}dialog h3{font-size:16px}dia
 /* wide but short: the front page fits without scrolling */
 @media(min-width:860px) and (max-height:600px){#app[data-view=home][data-page=front]{min-height:0}#app[data-view=home][data-page=front] .mid{padding:10px 20px}#app[data-view=home][data-page=front] #home{gap:12px}#app[data-view=home][data-page=front] #lead{font-size:16px}#front{gap:8px}.way{min-height:60px;padding:7px 14px}#resume{min-height:48px}}
 @media(min-width:560px) and (max-height:480px){.cast{grid-template-columns:repeat(8,minmax(0,1fr));gap:8px}.cast button{font-size:13px}#pick{width:min(calc(100vw - 24px),640px)}}
+/* solo has Notes in the top bar as well, so on phones the other words there get shorter */
+@media(max-width:559px),(min-width:860px) and (max-width:959px){#app[data-solo]:not([data-over]) #round{display:none}}
+@media(max-width:440px){#app[data-solo] #menuT{display:none}#app[data-solo] #menu{padding:4px 8px;min-width:44px;justify-content:center}}
+@media(max-width:400px){#app[data-solo] #end span{display:none}}
+/* a phone held sideways, or a low window: the board on the left at full height, everything else beside it */
+@supports (height:100dvh){@media(orientation:landscape) and (min-width:600px) and (max-height:500px),(min-width:860px) and (max-height:599px){
+  #app[data-view=play]{--bd:min(100dvh - 20px,100vw - 312px);position:relative;height:100dvh;min-height:0;padding:12px 8px 8px;gap:6px 10px;justify-content:center;grid-template:"board a b" auto "board bar bar" auto "board time time" auto "board say say" 1fr "board pad pad" minmax(0,264px)/var(--bd) minmax(0,260px) minmax(0,260px)}
+  #app[data-view=play] :is(.mid,#play){display:contents}#app[data-view=play] #edge{grid-area:auto;position:absolute;left:0;right:0;top:0;height:6px;margin:0}
+  #app[data-view=play] .bw{grid-area:board;min-height:0}#app[data-view=play] .bar{grid-area:bar}#app[data-view=play] .time{grid-area:time}#app[data-view=play] .padw{grid-area:pad;height:100%}#app[data-view=play]:not([data-over]) #round{display:none}
+  #app[data-view=play] .say{grid-area:say;min-height:40px;font-size:15px;line-height:20px;display:grid;place-items:center}
+  #app[data-view=play] .pad{height:100%;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:6px}#app[data-view=play] .pad button{height:auto}#app[data-view=play] .pad small span{display:none}
+  #app[data-view=play] #over{grid-area:3/2/6/4;align-self:center;padding:0;gap:8px}#app[data-view=play] #overT{font-size:26px}#app[data-view=play] #rxTray{grid-area:4/2/6/4;top:0;right:0}
+  #app[data-view=play] .side{display:grid;grid-template-columns:40px minmax(0,1fr);gap:0 8px;width:auto;min-height:0;margin:0;padding:5px 8px;align-self:stretch;justify-self:stretch;align-content:center;align-items:center;justify-items:start;text-align:left;border-radius:8px}
+  #app[data-view=play] .b{grid-template-columns:minmax(0,1fr) 40px;justify-items:end;text-align:right}
+  #app[data-view=play] .fig{grid-area:1/1/4/2;width:40px;margin:0}#app[data-view=play] .b .fig{grid-column:2/3}
+  #app[data-view=play] .side :is(.who,.score,.tag){grid-area:auto/2/auto/3}#app[data-view=play] .b :is(.who,.score,.tag){grid-area:auto/1/auto/2}
+  #app[data-view=play] .who{max-width:100%}#app[data-view=play] .nm{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #app[data-view=play] .score{flex-direction:row;align-items:baseline;gap:5px;white-space:nowrap;justify-self:start}#app[data-view=play] .b .score{justify-self:end}
+  #app[data-view=play] .score b{font-size:26px;line-height:1.05}#app[data-view=play] .score span{font-size:13px}#app[data-view=play] .pop{font-size:17px;top:.3em;right:auto;left:calc(100% + 6px)}#app[data-view=play] .b .pop{left:auto;right:calc(100% + 6px)}
+  #app[data-view=play] .tag{margin:1px 0 0;padding:0 8px;border-radius:4px;font-size:14px;line-height:1.4;align-self:auto;white-space:nowrap}#app[data-over] .tag{display:none}
+  #app[data-view=play] .mini{width:56px;margin:0;grid-area:1/1/4/2;align-self:center}#app[data-view=play] .b .mini{grid-column:2/3}
+  #app[data-view=play] .side:has(.mini:not([hidden])){grid-template-columns:56px minmax(0,1fr)}#app[data-view=play] .b:has(.mini:not([hidden])){grid-template-columns:minmax(0,1fr) 56px}#app[data-view=play][data-mode=race] .side:has(.mini:not([hidden])) .fig{display:none}
+  .side:has(.mini:not([hidden])) .tn{display:flex;align-items:center;gap:6px}.b .tn{justify-content:flex-end}.side:has(.mini:not([hidden])) .bud{display:block;flex:none;width:20px}.side .bud svg{box-shadow:none!important}
+}
+@media(min-width:860px) and (max-height:599px){#app[data-view=play]{--bd:min(100dvh - 20px,50vw)}}
+/* small phones: shorter words */
+@media(orientation:landscape) and (min-width:600px) and (max-width:859px) and (max-height:500px){#app[data-view=play] :is(#menuT span,#end span,#notes span){display:none}}
+@media(orientation:landscape) and (min-width:600px) and (max-width:759px) and (max-height:500px){
+  #app[data-view=play][data-mode=duel] #menuT,#app[data-view=play][data-mode=race] #menu svg{display:none}
+  #app[data-view=play] .bar{gap:6px}#app[data-view=play] .bar .row{gap:6px}#app[data-view=play] .bar .btn.small{padding:4px 10px;min-width:44px;justify-content:center}#app[data-view=play][data-mode=duel] .score span{display:none}#app[data-view=play] .tag{padding:0 6px}#app[data-view=play] .side:has(.mini:not([hidden])) .bud{display:none}
+}
+@media(orientation:landscape) and (min-width:600px) and (max-width:759px) and (min-height:351px) and (max-height:500px){#app[data-view=play] #rxTray{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* and with the browser's own bars taking height too, the keys need the room more than anything else does */
+@media(orientation:landscape) and (min-width:600px) and (max-height:350px){#app[data-view=play] .say{font-size:14px;line-height:18px;min-height:36px}#app[data-view=play] .tag{display:none}#app[data-view=play] .pad .num{font-size:22px}#app[data-view=play] .pad button{gap:0}#app[data-view=play] .mini{width:46px}#app[data-view=play] .side:has(.mini:not([hidden])){grid-template-columns:46px minmax(0,1fr)}#app[data-view=play] .b:has(.mini:not([hidden])){grid-template-columns:minmax(0,1fr) 46px}}
+@media(orientation:landscape) and (min-width:600px) and (max-height:329px){#app[data-view=play] .pad{grid-template-columns:repeat(5,minmax(0,1fr))}#app[data-view=play] #over{gap:5px}#app[data-view=play] #overT{font-size:22px}#app[data-view=play] #over .btn{min-height:44px}#app[data-view=play] #rxOver button{height:40px}}
+}
 [data-fx=calm] :is(*,*::before,*::after){animation:none!important;transition:none!important}
 </style>
 </head>
@@ -352,13 +401,13 @@ dialog>*+*{margin-top:14px}dialog h2{font-size:20px}dialog h3{font-size:16px}dia
     </div>
 
     <div id="play" hidden>
-      <div class="bar"><button class="btn alt small" id="menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 5.500L8 12l6.500 6.500" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="menuT">Leave</span></button><span class="num" id="clock"></span><div class="row"><span id="round"></span><button class="btn alt small" id="end">End game</button><button class="btn alt small" id="notes" aria-pressed="false">Notes off</button><button class="btn alt small icon" id="rxBtn" aria-label="Send a reaction" aria-expanded="false">😂</button><button class="btn alt small icon" id="gear2" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.19 10.24L22.09 10.48L22.09 13.52L19.19 13.76L18.33 15.84L20.21 18.05L18.05 20.21L15.84 18.33L13.76 19.19L13.52 22.09L10.48 22.09L10.24 19.19L8.16 18.33L5.95 20.21L3.79 18.05L5.67 15.84L4.81 13.76L1.91 13.52L1.91 10.48L4.81 10.24L5.67 8.16L3.79 5.95L5.95 3.79L8.16 5.67L10.24 4.81L10.48 1.91L13.52 1.91L13.76 4.81L15.84 5.67L18.05 3.79L20.21 5.95L18.33 8.16Z M15.200 12a3.200 3.200 0 1 0 -6.400 0a3.200 3.200 0 1 0 6.400 0Z" fill="currentColor" fill-rule="evenodd" stroke="currentColor" stroke-width="1" stroke-linejoin="round"/></svg></button></div></div>
+      <div class="bar"><button class="btn alt small" id="menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 5.500L8 12l6.500 6.500" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="menuT">Leave</span></button><span class="num" id="clock"></span><div class="row"><span id="round"></span><button class="btn alt small" id="end" aria-label="End game">End<span> game</span></button><button class="btn alt small" id="notes" aria-label="Notes" aria-pressed="false">Notes off</button><button class="btn alt small icon" id="rxBtn" aria-label="Send a reaction" aria-expanded="false">😂</button><button class="btn alt small icon" id="gear2" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.19 10.24L22.09 10.48L22.09 13.52L19.19 13.76L18.33 15.84L20.21 18.05L18.05 20.21L15.84 18.33L13.76 19.19L13.52 22.09L10.48 22.09L10.24 19.19L8.16 18.33L5.95 20.21L3.79 18.05L5.67 15.84L4.81 13.76L1.91 13.52L1.91 10.48L4.81 10.24L5.67 8.16L3.79 5.95L5.95 3.79L8.16 5.67L10.24 4.81L10.48 1.91L13.52 1.91L13.76 4.81L15.84 5.67L18.05 3.79L20.21 5.95L18.33 8.16Z M15.200 12a3.200 3.200 0 1 0 -6.400 0a3.200 3.200 0 1 0 6.400 0Z" fill="currentColor" fill-rule="evenodd" stroke="currentColor" stroke-width="1" stroke-linejoin="round"/></svg></button></div></div>
       <div class="rx" id="rxTray" hidden></div>
       <div class="time" id="timeBar"><i id="timeFill"></i></div>
       <div class="bw"><div class="board" id="board" role="group" aria-label="Sudoku board"></div></div>
       <p class="say" id="say" role="status"></p>
       <div class="padw" id="padw"><div class="pad" id="pad" role="group" aria-label="Number pad"></div><div id="lock" class="num" hidden><i></i><span></span></div></div>
-      <div id="over" hidden><h2 id="overT"></h2><p id="overS"></p><div class="rx" id="rxOver" hidden></div><div class="row" style="justify-content:center"><button class="btn" id="again">Rematch</button><button class="btn alt" id="toMenu">Menu</button></div></div>
+      <div id="over" hidden><h2 id="overT"></h2><p id="overS"></p><p id="overN" hidden></p><div class="rx" id="rxOver" hidden></div><div class="row" style="justify-content:center"><button class="btn" id="again">Rematch</button><button class="btn alt" id="toMenu">Menu</button></div></div>
     </div>
   </section>
   <div id="edge" aria-hidden="true"><i></i></div>
@@ -372,6 +421,7 @@ dialog>*+*{margin-top:14px}dialog h2{font-size:20px}dialog h3{font-size:16px}dia
   <h3>Play solo and Same screen</h3>
   <p>Take turns on one board, against the computer or a friend. The highest score wins. Tap End game to stop early, and whoever is ahead wins.</p>
   <ul class="rules"><li><b>+1</b><span>for a right number. The cell turns your color.</span></li><li><b>+2</b><span>more for each row, column or box you finish. Cells that do this show their points, like +3.</span></li><li><b>−1</b><span>for a wrong number, or running out of time.</span></li></ul>
+  <p>A white corner marks the last move, and a small cross shows where a wrong number was tried. In solo you can turn on Notes to pencil in small numbers. Notes cost nothing.</p>
   <h3>Play online</h3>
   <p>You both get the same puzzle on your own device. The first to fill it wins, and a wrong number locks your board for 5 seconds. Turn on Notes to pencil in small numbers. If you end the game early, your friend wins.</p></dialog>
 <dialog aria-modal="true" id="ask" aria-labelledby="askT"><h2 id="askT"></h2><p id="askS"></p><div class="row"><button class="btn" id="askNo">Stay</button><button class="btn alt" id="askYes">Leave</button><button class="btn alt" id="askOut" hidden>Leave room</button></div></dialog>
@@ -495,6 +545,8 @@ if(pref.cast!==8){
   if(Number.isInteger(g?.bot)&&Array.isArray(g.names)){g.rv=to(g.rv,7);g.names[1]=CAST[g.rv].name;store.set('duel',g)}
   pref.cast=8;store.set('pref',pref);
 }
+// In solo you used to be Red if you typed no name. Games saved back then catch up.
+{const g=store.get('duel',null);if(Number.isInteger(g?.bot)&&g.names?.[0]==='Red'){g.names[0]='You';store.set('duel',g)}}
 if(!Array.isArray(pref.ch)||pref.ch.length!==2||!pref.ch.every(okCh))pref.ch=[4,0];
 const inRoom=()=>!!net||seek;
 let pickP=0; // whose avatar the window is choosing
@@ -526,8 +578,8 @@ const cells=[...Array(81)].map((_,i)=>{
   b.addEventListener('pointerdown',e=>{if(e.button===0)pick(i)});
   b.addEventListener('click',e=>{if(e.detail===0)pick(i)});return b;
 });
-const cur=Object.assign(document.createElement('div'),{className:'cur',innerHTML:'<i></i>'}),veil=Object.assign(document.createElement('div'),{className:'veil',hidden:true});
-$('board').append(...cells,cur,veil);
+const cur=Object.assign(document.createElement('div'),{className:'cur',innerHTML:'<i></i>'}),veil=Object.assign(document.createElement('div'),{className:'veil',hidden:true}),mark=Object.assign(document.createElement('div'),{className:'last',innerHTML:'<i></i>',hidden:true});
+$('board').append(...cells,mark,cur,veil);
 $('pad').innerHTML=[1,2,3,4,5,6,7,8,9].map(d=>`<button id="p${d}"><span class="num">${d}</span><small></small></button>`).join('');
 for(let d=1;d<10;d++){const b=$('p'+d);b.addEventListener('pointerdown',e=>{if(e.button===0)enter(d)});b.addEventListener('click',e=>{if(e.detail===0)enter(d)})}
 for(const p of[0,1])$('mini'+p).innerHTML='<i></i>'.repeat(81);
@@ -537,7 +589,7 @@ const locked=()=>S.mode==='race'&&now()<S.lock;
 const say=t=>{if($('say').textContent!==t)$('say').textContent=t};
 const fmt=ms=>{const s=Math.max(0,ms)/1000|0;return(s/60|0)+':'+String(s%60).padStart(2,'0')};
 const tenths=ms=>fmt(ms)+'.'+(ms/100%10|0);
-const solo=()=>S?.mode==='duel'&&okBot(S.bot),botTurn=()=>solo()&&S.turn===1&&!S.over;
+const solo=()=>S?.mode==='duel'&&okBot(S.bot),botTurn=()=>solo()&&S.turn===1&&!S.over,canNote=()=>S.mode==='race'||solo();
 const mine=()=>solo()?0:S.mode==='duel'?S.turn:S.me; // whose color the keys and the cursor have
 
 const pick=(i,quiet)=>{
@@ -566,20 +618,22 @@ const render=()=>{
   const live=started(),v=S.val,[sr,sc,sb]=rcb[sel],hot=v[sel],gaps=[0,1,2].map(()=>Array(9).fill(0));
   v.forEach((d,i)=>{if(!d)rcb[i].forEach((u,k)=>gaps[k][u]++)});
   // What a right number in empty cell i is worth when it finishes something, or 0.
+  const at=S.mode==='duel'&&!S.over&&rcb[S.last?.i]?S.last:null; // the last move, right or wrong
   const prize=i=>{const n=S.mode==='duel'&&!S.over?rcb[i].filter((u,k)=>gaps[k][u]===1).length:0;return n&&1+2*n};
   cells.forEach((b,i)=>{
     const[r,c,x]=rcb[i],d=live?v[i]:0,own=S.own[i];let k='c'+b.dataset.k;
     if(live&&!S.over){if(hot&&d===hot)k+=' s';else if(r===sr||c===sc||x===sb)k+=' p'}
     if(d&&own>=0)k+=(S.mode==='duel'?' o':' t')+own;
     if(b.className!==k)b.className=k;b.tabIndex=i===sel?0:-1;
-    const note=live&&!d&&S.notes[i],win=d?0:prize(i),key=d+'/'+(note||0)+'/'+win;
+    const win=d?0:prize(i),note=live&&!d&&!win&&S.notes[i],key=d+'/'+(note||0)+'/'+win;
     if(b.dataset.key!==key){b.dataset.key=key;
       b.innerHTML=d?`<span>${d}</span>`:note?`<span class="n">${[1,2,3,4,5,6,7,8,9].map(q=>`<i>${note>>q&1?q:''}</i>`).join('')}</span>`:win?`<i class="w${win>3?' hi':''}">+${win}</i>`:''}
-    b.setAttribute('aria-label',`Row ${r+1}, column ${c+1}, ${d?d+(S.mode==='duel'&&own>=0?', '+S.names[own]:''):'empty'+(win?`, worth ${win} points`:'')}`);
+    b.setAttribute('aria-label',`Row ${r+1}, column ${c+1}, ${d?d+(S.mode==='duel'&&own>=0?', '+S.names[own]:''):'empty'+(win?`, worth ${win} points`:note?', notes '+[1,2,3,4,5,6,7,8,9].filter(q=>note>>q&1).join(' '):'')}${at&&at.i===i?d?', last move':`, not ${at.d}`:''}`);
   });
   cur.style.transform=`translate(${sc*100}%,${sr*100}%)`;cur.hidden=!live||!!S.over;cur.classList.toggle('on',S.mode==='duel'&&S.own[sel]>=0);
+  mark.hidden=!at;if(at){mark.style.transform=`translate(${rcb[at.i][1]*100}%,${rcb[at.i][0]*100}%)`;const no=!v[at.i],q=no?[3,9,1,7,at.d].find(k=>!(S.notes[at.i]>>k&1))-1:0;mark.className=no?'last no':'last';mark.firstChild.style.cssText=no?`--x:${q%3};--y:${q/3|0}`:''}
   const lk=locked();
-  for(let d=1;d<10;d++){const n=9-v.filter(q=>q===d).length,b=$('p'+d);b.setAttribute('aria-disabled',!live||!!S.over||lk||!n||botTurn());const t=live?(n?n+'<span> left</span>':'done'):'';if(b.dataset.t!==t){b.dataset.t=t;b.lastChild.innerHTML=t;b.setAttribute('aria-label',`${d}, ${n} left`)}}
+  for(let d=1;d<10;d++){const n=9-v.filter(q=>q===d).length,b=$('p'+d);b.setAttribute('aria-disabled',!live||!!S.over||lk||!n||botTurn()&&!noteOn);const t=live?(n?n+'<span> left</span>':'done'):'';if(b.dataset.t!==t){b.dataset.t=t;b.lastChild.innerHTML=t;b.setAttribute('aria-label',`${d}, ${n} left`)}}
   const tally=[0,0];
   for(const p of[0,1]){
     $('nm'+p).textContent=S.names[p];
@@ -597,7 +651,7 @@ const render=()=>{
   if(S.mode==='duel'&&!S.over)app.dataset.turn=S.turn;else delete app.dataset.turn;
   if(S.over&&S.over.win>=0)app.dataset.win=S.over.win;else delete app.dataset.win;
   if(lk)app.dataset.lock='';else delete app.dataset.lock;$('lock').hidden=!lk;
-  $('end').hidden=S.mode==='race'||!!S.over;$('notes').hidden=$('rxBtn').hidden=S.mode==='duel'||!!S.over;if(S.over)app.dataset.over='';else delete app.dataset.over;$('rxOver').hidden=!(S.over&&S.mode==='race'&&net?.opp&&!net.left&&!net.gone);$('round').hidden=S.mode==='race'&&!S.over;
+  $('end').hidden=S.mode==='race'||!!S.over;$('notes').hidden=!canNote()||!!S.over;$('rxBtn').hidden=S.mode==='duel'||!!S.over;app.toggleAttribute('data-solo',solo());app.toggleAttribute('data-note',noteOn&&canNote()&&!S.over);if(S.over)app.dataset.over='';else delete app.dataset.over;$('rxOver').hidden=!(S.over&&S.mode==='race'&&net?.opp&&!net.left&&!net.gone);$('round').hidden=S.mode==='race'&&!S.over;
   $('round').textContent=S.wins[0]+S.wins[1]?`Wins ${S.wins[0]}–${S.wins[1]}`:LV[S.lv][0];
   $('notes').innerHTML=`Notes<span> ${noteOn?'on':'off'}</span>`;$('notes').setAttribute('aria-pressed',noteOn);
   $('timeBar').hidden=S.mode==='race'||!S.limit;
@@ -633,24 +687,26 @@ const wrongHit=(i,d,p)=>{
 const enter=d=>{
   if(!S||S.over||!started())return;
   const key=$('p'+d);
-  if(locked()||botTurn())return nope(key);
+  if(locked()||botTurn()&&!noteOn)return nope(key);
   if(S.val.filter(q=>q===d).length>8)return nope(key,`All nine ${d}s are placed.`);
   if(S.val[sel]){nope(cells[sel]);return nope(key,'That cell is filled. Pick an empty one.')}
   an(key,[{transform:'scale(.94)',opacity:.6},{transform:'none',opacity:1}],{duration:160},[{opacity:.5},{opacity:1}]);
   if(S.mode==='race')return raceEnter(d);
+  if(noteOn&&solo())return cells[sel].querySelector('.w')?nope(key,'Only one number fits there. Turn Notes off to play it.'):pencil(d);
   place(sel,d,S.turn);
 };
+const pencil=d=>{S.notes[sel]^=1<<d;saveDuel();render();snd.tap();an(cells[sel].querySelector('.n')?.children[d-1],[{transform:'scale(1.5)'},{transform:'none'}],{duration:180})};
 // One move in a game with turns, by a person or the computer: number d goes in cell i.
 const next=()=>botTurn()?`${S.names[1]} is thinking.`:solo()?'Your turn.':`${S.names[S.turn]}’s turn.`,doer=p=>solo()&&!p?'You':S.names[p];
 const place=(i,d,p)=>{
   if(S.sol[i]===d){
-    S.val[i]=d;S.own[i]=p;
+    S.val[i]=d;S.own[i]=p;S.notes[i]=0;clearPeers(i,d);S.last={i,d};
     const lines=fullLines(i),pts=1+2*lines.length,was=S.score[p]-S.score[1-p];S.score[p]+=pts;
     const done=S.val.every(Boolean);if(!done)nextTurn();else render();
     landHit(i,d,p,lines,S.score[p],pts);
     say(`${done?'':next()+' '}${doer(p)} ${was<0&&was+pts>0?`took the lead with +${pts}`:`got +${pts}`}${was<0&&was+pts>0?'':lines.length?' for finishing a '+lines.map(k=>['row','column','box'][k]).join(' and a '):''}.`);
     if(done)endDuel();
-  }else{S.score[p]--;nextTurn();wrongHit(i,d,p);popScore(p,'−1');rollScore(p,S.score[p],150);say(`${next()} ${doer(p)} lost a point: ${d} doesn’t go there.`)}
+  }else{S.score[p]--;if(S.miss)S.miss[p]++;S.last={i,d};S.notes[i]&=~(1<<d);nextTurn();wrongHit(i,d,p);popScore(p,'−1');rollScore(p,S.score[p],150);say(`${next()} ${doer(p)} lost a point: ${d} doesn’t go there.`)}
 };
 // It waits a moment, as if thinking, and never while a window is open or the page is hidden.
 const botTick=dt=>{
@@ -660,8 +716,11 @@ const botTick=dt=>{
 };
 // The highest score wins, whether the board is full or the players stopped early.
 const ahead=()=>{const[a,b]=S.score;return a===b?-1:a>b?0:1};
-const endDuel=()=>{const[a,b]=S.score,w=ahead();if(w>=0)S.wins[w]++;
-  finish(w,w<0?'It’s a draw':`${S.names[w]} wins`,`${S.names[0]} ${minus(a)}, ${S.names[1]} ${minus(b)}`)};
+// Games won and lost against each computer, kept on this device.
+const record=k=>{const r=store.get('rec',{})?.[k];return Array.isArray(r)&&r.length===2&&r.every(n=>Number.isInteger(n)&&n>=0)?r:[0,0]};
+const endDuel=()=>{const[a,b]=S.score,w=ahead();if(solo())S.wins=record(S.bot);if(w>=0)S.wins[w]++;
+  if(solo()&&w>=0)store.set('rec',{0:record(0),1:record(1),2:record(2),[S.bot]:S.wins});
+  finish(w,w<0?'It’s a draw':solo()&&!w?'You win':`${S.names[w]} wins`,`${S.names[0]} ${minus(a)}, ${S.names[1]} ${minus(b)}`)};
 const nextTurn=()=>{
   S.turn^=1;S.left=S.limit*1000;const p=S.turn;
   saveDuel();render();turnFx(p);
@@ -670,6 +729,8 @@ const turnFx=p=>{snd.turn(p);an(figOf(p).closest('.side').querySelector('.tag'),
 const finish=(win,title,sub)=>{
   if(S.mode==='race'){S.startAt=Math.min(S.startAt,now());veil.hidden=true} // it can end during the countdown
   S.over={win,title,sub};$('overT').textContent=title;$('overS').textContent=sub;
+  const m=S.mode==='duel'&&S.miss,c=[0,1].map(p=>S.own.filter(o=>o===p).length);$('overN').hidden=!m||!(c[0]+c[1]+m[0]+m[1]);
+  if(m)$('overN').textContent=`Cells ${c.join('–')}, bonuses ${c.map((n,p)=>(S.score[p]-n+m[p])/2).join('–')}, lost points ${m.join('–')}`;
   if(S.mode==='duel'){saveDuel();$('clock').textContent=''}$('again').disabled=false;$('again').textContent='Rematch';$('toMenu').textContent=S.mode==='race'?'Back to room':'Home';shutDlg();tray(false);render();$('again').focus({preventScroll:true});
   const iWon=solo()?!win:S.mode==='duel'?win>=0:win===S.me;
   after(S.mode==='duel'?400:120,()=>{if(!S?.over)return;if(win>=0&&iWon){snd.win();buzz([30,50,60])}else snd.lose()});
@@ -686,7 +747,7 @@ const typed=p=>$('name'+p).value.trim().slice(0,14)||COLOUR[p];
 const startDuel=(first=0,wins=[0,0],bot=null,rv=pref.rv)=>{
   const g=generate(LV[pref.lv][1]),vs=okBot(bot),limit=pref.clock;
   swap(()=>{
-    S={mode:'duel',lv:pref.lv,...g,val:g.puz.slice(),own:Array(81).fill(-1),notes:Array(81).fill(0),turn:first,first,score:[0,0],limit,left:limit*1000,names:[typed(0),vs?CAST[rv].name:typed(1)],wins,over:null,...vs&&{bot,rv,think:null}};
+    S={mode:'duel',lv:pref.lv,...g,val:g.puz.slice(),own:Array(81).fill(-1),notes:Array(81).fill(0),turn:first,first,score:[0,0],limit,left:limit*1000,names:vs?[$('name0').value.trim().slice(0,14)||'You',CAST[rv].name]:[typed(0),typed(1)],wins,over:null,miss:[0,0],last:null,...vs&&{bot,rv,think:null}};
     open();say(`${solo()&&!first?'You go':S.names[first]+' goes'} first.${botTurn()?'':' Pick an empty cell, then a number.'}`);saveDuel();cells[sel].focus({preventScroll:true});
     dealIn();turnFx(S.turn);
   });
@@ -803,7 +864,7 @@ const startRace=()=>{
 const raceEnter=d=>{
   if(net?.st!=='play')return;
   const i=sel;
-  if(noteOn){S.notes[i]^=1<<d;render();snd.tap();const e=cells[i].firstElementChild?.children[d-1];an(e,[{transform:'scale(1.5)'},{transform:'none'}],{duration:180});return}
+  if(noteOn)return pencil(d);
   if(S.sol[i]===d){
     S.val[i]=d;S.notes[i]=0;clearPeers(i,d);say('');render();landHit(i,d,S.me,fullLines(i),S.puz.filter((q,j)=>!q&&S.val[j]).length,0);
     net.mask=S.puz.map((q,j)=>!q&&S.val[j]?1:0).join('');
@@ -975,6 +1036,7 @@ const goTo=p=>{
   if(p!=='race'&&inRoom())dropNet();
   if(p!=='race'){invited=false;flashMsg=''}
   page=p;const d=store.get('duel',null),ok=okDuel(d);show('resume',ok);if(ok)$('resumeS').textContent=`${d.names[0]} ${minus(d.score[0])}, ${d.names[1]} ${minus(d.score[1])}`;
+  if(p==='bot')botNote();
   drawLobby();scrollTo(0,0);$('home').parentNode.scrollTop=0;if(booted){rise($('home'));if(p!=='front')$('pageT').focus({preventScroll:true})}
 };
 const invite=c=>{goTo('race');invited=true;flashMsg='';$('code').value=c;drawLobby()};
@@ -987,7 +1049,7 @@ const goBack=()=>{
 let booted=false;
 const goHome=()=>{
   if(S?.mode==='duel')saveDuel();shutDlg();tray(false);
-  S=null;view('home');for(const k of['turn','win','me','lock','over'])delete app.dataset[k];
+  S=null;view('home');for(const k of['turn','win','me','lock','over','solo','note'])delete app.dataset[k];
   for(const p of[0,1])dress(p,pref.ch[p]);
   goTo(page);booted=true;
 };
@@ -1022,7 +1084,7 @@ lessMotion.addEventListener?.('change',drawPrefs);
 $('fxBtn').addEventListener('click',()=>setFx(full()?'calm':'full'));
 $('sndBtn').addEventListener('click',flipSnd);
 seg('levels',LV.map((l,i)=>[i,l[0]]),()=>pref.lv,v=>{pref.lv=v;lvNote();if(net?.role==='host'){net.lv=v;remember();publish()}});lvNote();
-const botNote=()=>{$('botNote').textContent=BOTS[pref.bot][4]};
+const botNote=()=>{const[w,l]=record(pref.bot);$('botNote').textContent=w+l?`You’ve won ${w} and lost ${l}.`:BOTS[pref.bot][4]};
 seg('bots',BOTS.map((b,i)=>[i,b[0]]),()=>pref.bot,v=>{pref.bot=v;botNote()});botNote();
 seg('clocks',CK,()=>pref.clock,v=>{pref.clock=v});
 for(const p of[0,1]){$('name'+p).value=store.get('name'+p,'');$('name'+p).addEventListener('input',()=>{store.set('name'+p,$('name'+p).value);snd.tap()})}
@@ -1050,14 +1112,14 @@ const leave=()=>{
 };
 $('end').addEventListener('click',()=>{
   if(S?.mode!=='duel'||S.over)return;const w=ahead();
-  ask('End the game?',w<0?`The score is tied at ${minus(S.score[0])}, so it’s a draw.`:`${S.names[w]} is ahead ${minus(S.score[w])} to ${minus(S.score[1-w])} and wins.`,'End game',()=>{if(S?.mode==='duel'&&!S.over)endDuel()},'Keep playing');
+  ask('End the game?',w<0?`The score is tied at ${minus(S.score[0])}, so it’s a draw.`:`${solo()&&!w?'You are':S.names[w]+' is'} ahead ${minus(S.score[w])} to ${minus(S.score[1-w])} and ${solo()&&!w?'win':'wins'}.`,'End game',()=>{if(S?.mode==='duel'&&!S.over)endDuel()},'Keep playing');
 });
 $('menu').addEventListener('click',leave);$('toMenu').addEventListener('click',leave);
 $('again').addEventListener('click',()=>{
   if(S.mode==='duel')return startDuel(S.first^1,S.wins,S.bot,S.rv);
   if(!net)return;net.again=net.round+1;$('again').disabled=true;$('again').textContent=`Waiting for ${net.opp}`;publish();sync();
 });
-const toggleNotes=()=>{noteOn=!noteOn;render();snd.tap()};
+const toggleNotes=()=>{noteOn=!noteOn;render();snd.tap();if(solo())say(noteOn?'Notes are on. Tap numbers to pencil them in.':'Notes are off. The next number you tap is played.')};
 $('notes').addEventListener('click',toggleNotes);
 
 /* every press answers: what you touched gives a little */
@@ -1077,8 +1139,8 @@ addEventListener('keydown',e=>{
   if(mv){e.preventDefault();const[r,c]=rcb[sel];if(mv===-1&&!c||mv===1&&c===8||mv===-9&&!r||mv===9&&r===8)return nope(cells[sel]);return pick(sel+mv,true)}
   const d=/^(Digit|Numpad)[1-9]$/.test(e.code)?+e.code.slice(-1):/^[1-9]$/.test(e.key)?+e.key:0;
   if(d){e.preventDefault();if(!e.repeat)enter(d);return}
-  if(S.mode==='race'&&/^n$/i.test(e.key))toggleNotes();
-  if(S.mode==='race'&&(e.key==='Backspace'||e.key==='Delete')){S.notes[sel]=0;render();snd.tap()}
+  if(canNote()&&/^n$/i.test(e.key))toggleNotes();
+  if(canNote()&&(e.key==='Backspace'||e.key==='Delete')){S.notes[sel]=0;saveDuel();render();snd.tap()}
 });
 
 /* ---------- clock ---------- */
@@ -1094,7 +1156,7 @@ setInterval(()=>{
     if(!S.limit||document.hidden||dlg())return;
     S.left-=dt;$('timeFill').style.transform=`scaleX(${Math.max(0,S.left/(S.limit*1000))})`;$('timeBar').classList.toggle('low',s<6);
     if(s!==lastSec){lastSec=s;if(s<6&&s>0){snd.tick();an($('clock'),[{opacity:.4},{opacity:1}])}}
-    if(S.left<=0){const p=S.turn;S.score[p]--;nextTurn();popScore(p,'−1');rollScore(p,S.score[p],0);snd.wrong();say(`${next()} ${doer(p)} ran out of time and lost a point.`)}
+    if(S.left<=0){const p=S.turn;S.score[p]--;if(S.miss)S.miss[p]++;S.last=null;nextTurn();popScore(p,'−1');rollScore(p,S.score[p],0);snd.wrong();say(`${next()} ${doer(p)} ran out of time and lost a point.`)}
     return;
   }
   const live=t>=S.startAt,lk=t<S.lock;
