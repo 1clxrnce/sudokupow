@@ -126,6 +126,7 @@ dialog>*+*{margin-top:14px}dialog h2{font-size:20px}dialog h3{font-size:16px}dia
 .dh{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .dh .btn{box-shadow:none}
 .sw{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:54px;padding:0;border-top:1px solid var(--hair)}dialog .sw+.sw{margin-top:0}
+.sw small{display:block;font-size:14px;line-height:1.35;color:var(--soft)}.sw span{text-align:left}
 .sw svg{width:20px;height:20px}.sw i{position:relative;width:46px;height:26px;border-radius:13px;background:var(--rule);opacity:.55;transition:opacity .2s}.sw i::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:var(--bg);transition:transform .2s}
 .sw[aria-checked=true] i{background:var(--go);opacity:1}.sw[aria-checked=true] i::after{transform:translateX(20px)}
 .rules{margin:0;padding:0;list-style:none;display:grid;gap:4px}
@@ -346,6 +347,25 @@ dialog>*+*{margin-top:14px}dialog h2{font-size:20px}dialog h3{font-size:16px}dia
 @media(orientation:landscape) and (min-width:600px) and (max-height:350px){#app[data-view=play] .say{font-size:14px;line-height:18px;min-height:36px}#app[data-view=play] .tag{display:none}#app[data-view=play] .pad .num{font-size:22px}#app[data-view=play] .pad button{gap:0}#app[data-view=play] .mini{width:46px}#app[data-view=play] .side:has(.mini:not([hidden])){grid-template-columns:46px minmax(0,1fr)}#app[data-view=play] .b:has(.mini:not([hidden])){grid-template-columns:minmax(0,1fr) 46px}}
 @media(orientation:landscape) and (min-width:600px) and (max-height:329px){#app[data-view=play] .pad{grid-template-columns:repeat(5,minmax(0,1fr))}#app[data-view=play] #over{gap:5px}#app[data-view=play] #overT{font-size:22px}#app[data-view=play] #over .btn{min-height:44px}#app[data-view=play] #rxOver button{height:40px}}
 }
+/* cut-ins: over the stage and under the windows. A press on one only sends it away, so nobody plays a number they cannot see. Beside a bonus strip it also counts */
+#cut{position:fixed;inset:0;z-index:50;overflow:hidden;contain:strict;pointer-events:none;--i:#0a0b10;--w:max(106vw,min(640px + 95vw,318vh));--sx:0px}
+#cut.vs{--sx:16.5vw;pointer-events:auto}
+.dim{position:absolute;inset:0;background:#0a1122}
+.cw{position:absolute;left:50%;top:var(--y,50%);width:min(var(--w)*var(--z,1),248vw);aspect-ratio:40/7;transform:translate(-50%,-50%) rotate(-6deg);--t:var(--red);--h:#e3aca5}
+.cw[data-p="1"]{--t:var(--blue);--h:#a9bfe0}
+.vs .cw{width:var(--w)}
+.vs .cw[data-p="0"]{transform:translate(-50%,calc(-50% - var(--w)*.066)) rotate(-6deg) translateX(calc(var(--sx)*-1))}
+.vs .cw[data-p="1"]{transform:translate(-50%,calc(-50% + var(--w)*.066)) rotate(-6deg) translateX(var(--sx))}
+#cut svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;fill:#fff}
+#cut .t{fill:var(--t)}#cut .h{fill:var(--h)}#cut .i{fill:var(--i)}#cut .l{fill:none;stroke:var(--t);stroke-width:1.8;stroke-linecap:round}
+.cg{stroke:var(--i);stroke-width:30;stroke-miterlimit:6;paint-order:stroke;transform-box:fill-box;transform-origin:center}
+.cx path:not(.cu),.cp b{pointer-events:auto}
+.cu{fill:#0a0b1080}.vs .cu{display:none}.cf{opacity:0}
+#cut .cv{inset:var(--y,50%) auto auto 50%;width:calc(var(--w)*.106);height:auto;aspect-ratio:33/29;transform:translate(-50%,-50%) rotate(-6deg)}
+/* the label sits on the free corner of the strip: upper left for Red, lower right for Blue */
+.cp{position:absolute;left:calc(50% - 50vw + var(--sx) + 5vw);bottom:78%}
+.cp b{display:block;transform:skewX(-14deg);padding:1px .6em;border:.13em solid #fff;background:var(--i);color:#fff;font-weight:700;font-size:clamp(17px,12px + 1.3vw,36px);line-height:1.35;white-space:nowrap}
+.cw[data-p="1"] .cp{left:auto;bottom:auto;right:calc(50% - 50vw + var(--sx) + 5vw);top:78%}
 [data-fx=calm] :is(*,*::before,*::after){animation:none!important;transition:none!important}
 </style>
 </head>
@@ -412,10 +432,11 @@ dialog>*+*{margin-top:14px}dialog h2{font-size:20px}dialog h3{font-size:16px}dia
   </section>
   <div id="edge" aria-hidden="true"><i></i></div>
 </main>
+<div id="cut" aria-hidden="true" hidden></div>
 <div id="shade" hidden></div>
 <dialog aria-modal="true" id="pick" aria-labelledby="pickT"><div class="dh"><h2 id="pickT"></h2><button class="btn alt small icon" data-shut aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div><div class="cast" id="cast"></div></dialog>
 <dialog aria-modal="true" id="set" aria-labelledby="setT"><div class="dh"><h2 id="setT">Settings</h2><button class="btn alt small icon" data-shut aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
-  <button class="sw" id="sndBtn" role="switch"><span>Sound</span><i></i></button><button class="sw" id="fxBtn" role="switch"><span>Animations</span><i></i></button><button class="sw" id="helpBtn2"><span>How to play</span><svg style="transform:scaleX(-1)" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 5.500L8 12l6.500 6.500" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></dialog>
+  <button class="sw" id="sndBtn" role="switch"><span>Sound</span><i></i></button><button class="sw" id="fxBtn" role="switch"><span>Animations</span><i></i></button><button class="sw" id="cutBtn" role="switch"><span>Cut-ins<small>When a game starts and on every bonus</small></span><i></i></button><button class="sw" id="helpBtn2"><span>How to play</span><svg style="transform:scaleX(-1)" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 5.500L8 12l6.500 6.500" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></dialog>
 <dialog aria-modal="true" id="help" aria-labelledby="helpT"><div class="dh"><h2 id="helpT">How to play</h2><button class="btn alt small icon" data-shut aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
   <p>Fill the grid so every row, every column and every 3 by 3 box has the numbers 1 to 9, once each. Pick a cell, then a number.</p>
   <h3>Play solo and Same screen</h3>
@@ -489,6 +510,8 @@ const snd={
   line(k){for(let i=0;i<3+k;i++)tone(note(5+i),.24,{v:.17,at:.08+i*.06})},
   digit(){[8,10,12].forEach((n,i)=>tone(note(n),.3,{type:'sine',v:.2,at:.25+i*.07}))},
   wrong(){tone(180,.24,{v:.22,to:90});noise(.1,700,.2)},
+  slash(at=0){noise(.17,6500,.3,at,500);tone(76,.2,{type:'sine',v:.42,at:at+.09,to:42})},
+  slam(at=0){noise(.2,1700,.3,at,180);tone(120,.4,{type:'sine',v:.5,at,to:38})},
   nope(){tone(210,.07,{type:'sine',v:.1});tone(170,.09,{type:'sine',v:.1,at:.07})},
   turn(p){tone(p?392:330,.1,{type:'sine',v:.2,at:.12});tone(p?523:440,.16,{type:'sine',v:.2,at:.2})},
   tick(){tone(1100,.04,{type:'sine',v:.09})},
@@ -519,6 +542,82 @@ const figOf=p=>$('fig'+p);
 // Who is on each side now. At home that is what each player picked; in a race the opponent sends theirs.
 const who=[-2,-2],okCh=k=>Number.isInteger(k)&&!!CAST[k];
 const dress=(p,k)=>{if(who[p]===k)return;who[p]=k;figOf(p).innerHTML=$('bud'+p).innerHTML=avatar(k)};
+
+/* ---------- cut-ins ----------
+   A torn strip with a close-up of a player's avatar: both players when a game starts, one for every bonus. A strip
+   is drawn 2400 by 420 around its middle, and Blue's is Red's turned around. The close-up is the avatar itself, only
+   larger, with two plain eyes, which it has nowhere else. */
+const TORN={under:'M-760 128L-569 126L-444 122L-243 108L-55 98L131 91L324 70L537 62L737 54L909 55L1007 42L1120 35L1350 18L1563 13L1692 11L1761 6L1903-5L2078-14L2209-17L2396-38L2508-42L2720-50L2865-50L2969-59L2949 472L2854 466L2679 468L2593 456L2394 451L2183 439L1968 425L1747 415L1615 409L1411 399L1225 388L1156 389L1029 384L803 367L588 356L471 351L300 344L79 337L-99 324L-245 312L-333 304L-558 296L-682 296L-760 292Z',
+  paper:'M-760 149L-709 144L-661 147L-609 139L-546 135L-491 136L-479 129L-410 118L-461 135L-406 134L-357 128L-295 122L-243 128L-231 116L-111 98L-213 127L-181 119L-132 120L-104 116L-64 126L-52 118L-135 106L-34 125L4 116L30 112L42 103L-20 90L60 111L106 110L129 105L188 106L227 96L239 87L195 73L257 95L288 97L356 85L397 81L440 87L461 77L502 85L514 77L436 65L532 84L562 76L628 68L679 72L705 70L776 67L788 58L743 44L806 66L848 63L907 65L919 56L988 42L937 64L993 68L1030 68L1070 65L1138 53L1150 42L1089 26L1168 52L1228 49L1240 41L1333 29L1258 48L1324 49L1336 40L1244 27L1354 48L1421 29L1444 38L1485 32L1508 35L1542 28L1584 27L1623 16L1667 24L1703 18L1724 23L1736 18L1654 11L1754 22L1789 15L1847 11L1859 1L1907-14L1877 10L1907 16L1919 7L1834-7L1937 15L1991 8L2031 6L2062 14L2083 7L2148 5L2171 3L2205-5L2217-13L2132-25L2235-6L2310-4L2353-4L2365-8L2322-15L2383-5L2435-17L2503-15L2537-17L2578-21L2605-34L2649-38L2698-34L2745-41L2789-36L2801-45L2865-58L2819-37L2849-42L2861-49L2812-61L2879-43L2934-42L2974-45L3011-45L3023-54L2979-66L3041-46L3071-50L3098-51L3155-48L3118 461L3097 461L3060 457L3017 455L2956 454L2987 478L2938 463L2926 453L2889 459L2829 458L2793 451L2742 459L2683 449L2645 449L2577 454L2536 438L2471 435L2446 433L2385 429L2331 437L2265 427L2232 422L2146 433L2214 426L2202 421L2175 422L2101 434L2157 426L2145 421L2119 414L2090 410L2029 402L1956 400L1852 414L1938 405L1926 399L1892 397L1852 407L1795 406L1730 397L1669 396L1619 393L1561 400L1533 395L1482 392L1421 387L1313 412L1403 396L1391 386L1367 382L1340 386L1403 412L1322 396L1310 385L1274 375L1234 370L1199 376L1239 403L1181 386L1169 375L1121 366L1068 364L1013 355L933 369L995 360L983 354L933 349L897 347L924 362L879 353L867 346L800 351L741 340L683 341L618 336L589 343L528 346L461 331L367 353L443 339L431 330L393 340L345 338L279 330L209 318L142 314L81 306L178 321L63 311L51 305L14 311L138 333L-4 319L-16 310L-80 299L-128 297L-154 301L-193 296L-256 289L-325 288L-360 285L-390 285L-456 291L-483 292L-538 279L-591 279L-637 282L-665 283L-713 273L-760 272Z',
+  band:'M-760 172L-748 166L-640 156L-730 171L-685 162L-603 162L-563 158L-480 148L-450 147L-357 145L-315 144L-278 136L-217 132L-131 130L-51 130L-3 130L87 123L135 119L188 117L260 111L287 113L363 110L394 112L464 106L553 92L591 90L638 95L714 82L742 89L811 86L854 85L946 85L1006 82L1071 73L1150 68L1181 67L1247 64L1314 61L1389 60L1464 55L1552 48L1583 45L1595 36L1724 24L1613 44L1683 31L1725 33L1737 25L1673 13L1755 32L1816 36L1828 28L1935 17L1846 35L1909 32L1997 28L2059 24L2117 21L2156 24L2237 18L2316 8L2328-3L2256-19L2346 7L2442 7L2480-4L2528-5L2599-14L2626-7L2699-22L2737-23L2772-17L2801-27L2889-24L2901-35L2851-52L2919-25L2960-27L3008-28L3058-30L3140-32L3077 447L3044 443L3016 450L2965 448L2897 448L2815 439L2747 440L2711 437L2647 438L2581 430L2520 430L2471 428L2382 412L2299 406L2272 413L2183 402L2118 393L2034 390L2114 402L2016 394L2004 389L1976 395L1909 394L1830 386L1777 382L1678 396L1759 387L1747 381L1682 388L1608 376L1524 370L1437 375L1363 367L1273 354L1199 354L1135 344L1071 350L1014 340L970 341L891 331L851 338L802 332L747 330L657 329L623 324L539 325L450 325L391 315L357 317L314 306L261 307L166 298L60 322L148 307L136 297L108 292L44 286L12 285L-51 286L-91 290L-180 286L-219 284L-289 283L-172 300L-307 289L-319 282L-367 277L-426 277L-506 275L-561 267L-649 268L-705 256L-760 260Z',
+  open:'M-760 181L-656 175L-491 166L-274 160L-84 149L60 144L175 134L284 131L386 124L531 112L612 109L747 102L878 102L1065 89L1265 78L1437 68L1633 57L1855 50L2067 41L2272 29L2341 24L2461 15L2541 9L2651 2L2839-6L2995-12L3158-20L3060 432L2953 425L2875 421L2663 417L2547 410L2438 407L2278 391L2179 388L2026 376L1958 372L1822 368L1632 363L1497 353L1368 346L1275 344L1205 340L1072 329L917 322L749 312L633 306L499 302L361 299L243 293L44 279L-147 265L-368 258L-527 251L-597 250L-760 237Z',
+  face:'M-760-80L1394-40L1380 16L1376 71L1364 127L1364 182L1353 238L1345 293L1334 349L1327 404L1323 460L-760 500Z',
+  pane:'M3160-80L1475-40L1481 16L1455 71L1462 127L1450 182L1440 238L1420 293L1427 349L1398 404L1401 460L3160 500Z'};
+const LETTER={'3':'M14 20L158 0L150 78L112 120L158 142L146 238L10 262L18 206L94 194L100 164L52 164L58 108L88 92L92 62L8 74Z',
+  '5':'M28 24L162 2L156 62L88 72L85 100L126 94L156 122L146 208L106 248L8 264L15 206L80 194L92 180L95 152L84 144L18 154Z',
+  '7':'M8 24L164 0L154 74L86 262L24 254L84 78L4 88Z',
+  '+':'M56 58L108 50L112 108L166 100L160 154L114 160L118 222L64 228L62 166L4 174L10 118L60 112Z',
+  'V':'M0 14L58 6L76 150L112 0L170-8L104 256L52 262Z',
+  'S':'M52 14L160 0L154 60L88 70L84 98L128 92L152 122L140 214L98 250L2 264L9 204L74 194L78 160L36 164L10 134L22 46Z'};
+// For each avatar: the height the view is centered on, how much larger it is, then how far apart and how high the eyes are.
+const CLOSE=[[23.6,23,4.4,24.6],[24.8,23,4,25.6],[24.8,22.5,4.6,25.4],[23.6,23,3.9,23.6],[24.2,21.5,5.6,22.8],[24,21,4.8,23],[15.8,17,8.5,16],[24.3,20.5,4,24.5]];
+const closeUp=k=>{
+  if(!CLOSE[k])return'';const[y,s,d,h]=CLOSE[k],visor=k===7; // the Robot's eyes are lights in its visor
+  const eye=m=>`<g transform="translate(${24+m*d} ${h})rotate(${m*-7})">${visor?'':'<circle r="2.6"/>'}<path${visor?'':' class="i"'} d="M-2.200-1h4.400a2.200 2.700 0 0 1-4.400 0z"/></g>`;
+  return`<g transform="translate(1056 214)scale(${s})translate(-24 ${-y})">${CAST[k].art}${eye(-1)}${eye(1)}</g>`;
+};
+const letters=(t,x,y)=>[...t].map((c,k)=>`<g transform="translate(${x+k*156} ${y-k*14})rotate(${k?5:-5} 80 130)"><path class="cg" d="${LETTER[c]}"/></g>`).join('');
+const strip=(p,t='')=>{
+  const turn=p?' transform="rotate(180 1200 210)"':'',flip=p?' transform="matrix(-1 0 0 1 2400 0)"':'';
+  return`<div class="cw" data-p="${p}"><svg class="cx" viewBox="0 0 2400 420"><clipPath id="cw${p}"><path d="${TORN.open}"${turn}/></clipPath><clipPath id="cf${p}"><path d="${TORN.face}"/></clipPath>`
+    +`<g${turn}><path class="cu" d="${TORN.under}"/><path d="${TORN.paper}"/><path class="i" d="${TORN.band}"/></g>`
+    +`<g clip-path="url(#cw${p})"><g${flip}><path class="t" d="${TORN.pane}"/><g clip-path="url(#cf${p})"><path class="t" d="M-760-80H1500V500H-760z"/><g class="cd">${closeUp(who[p])}</g></g></g><path class="cf" d="M-760-80H3160V500H-760Z"/></g>${letters(t,p?738:1346,78)}</svg><p class="cp"><b></b></p></div>`;
+};
+/* How long until the cut-in is gone, and what sends it away early. f runs as it starts to leave: always, and once. */
+const OUT=200;let cutTill=0,cutEnd=null,cutSkip=null;
+const cutLeft=()=>Math.max(0,cutTill-now()),cutOn=()=>pref.cut!==false&&!document.hidden,endCut=()=>cutEnd?.();
+const showCut=(html,T,f)=>{
+  endCut();
+  const box=$('cut'),at=$('board').getBoundingClientRect(),born=now(),W=T-OUT,run=[];let t1,t2,paid=false;
+  const pay=()=>{if(!paid){paid=true;f?.()}};
+  // k: [ms, frame, how to go on from there]
+  const go=(el,k)=>run.push(el.animate(k.map(([ms,fr,easing='linear'])=>({...fr,offset:ms/T,easing})),{duration:T,fill:'both'}));
+  box.innerHTML=html;box.hidden=false;box.style.setProperty('--y',Math.round(Math.max(innerHeight*.3,Math.min(innerHeight*.7,at.top+at.height/2)))+'px');
+  if(!full())go(box,[[0,{opacity:0}],[140,{opacity:1}],[W,{opacity:1}],[T,{opacity:0}]]);
+  else{
+    box.querySelectorAll('.dim').forEach(e=>go(e,[[0,{opacity:0}],[120,{opacity:1}],[W,{opacity:1}],[T,{opacity:0}]]));
+    box.querySelectorAll('.cw').forEach((w,n)=>{
+      const D=40+n*120,p=w.dataset.p==='1',x=w.querySelector('.cx'),side=p?-1:1,all='inset(-70% -30%)',ends=['inset(-70% 130% -70% -30%)','inset(-70% -30% -70% 130%)'],shut=ends[+p],gone=ends[+!p];
+      // a slash from the player's side, torn open, then torn shut toward the other side
+      go(x,[[0,{transform:'scaleY(.03)',clipPath:shut}],[D,{transform:'scaleY(.03)',clipPath:shut}],[D+90,{transform:'scaleY(.05)',clipPath:all},'cubic-bezier(.2,.8,.3,1)'],[D+190,{transform:'scaleY(1.06)',clipPath:all}],[D+260,{transform:'scaleY(1)',clipPath:all}],[W,{transform:'scaleY(1)',clipPath:all},'cubic-bezier(.5,0,.9,.6)'],[T,{transform:'scaleY(.04)',clipPath:gone}]]);
+      go(x.querySelector('.cf'),[[0,{opacity:1}],[D+110,{opacity:1}],[D+280,{opacity:0}],[T,{opacity:0}]]);
+      go(x.querySelector('.cd'),[[0,{transform:'translateX(-60px)'},'cubic-bezier(.1,.7,.3,1)'],[D+320,{transform:'translateX(0)'}],[T,{transform:'translateX(18px)'}]]);
+      const far={opacity:0,transform:`translateX(${-side*50}px)`},off={opacity:0,transform:`translateX(${side*60}px)`},still={opacity:1,transform:'none'};
+      go(w.querySelector('.cp'),[[0,far],[D+220,far,'ease-out'],[D+320,still],[W,still],[W+90,off],[T,off]]);
+    });
+    // the letters land one after the other
+    box.querySelectorAll('.cg').forEach((e,k)=>{const D=(box.querySelector('.cv')?430:210)+k*70,up={opacity:0,transform:'translate(70px,-110px) rotate(16deg) scale(1.9)'},still={opacity:1,transform:'none'};
+      go(e,[[0,up],[D,up,'ease-in'],[D+90,{opacity:1,transform:'scale(.9)'},'ease-out'],[D+150,still],[T,still]])});
+    // with two strips the letters are on their own, so they leave on their own
+    box.querySelectorAll('.cv').forEach(e=>go(e,[[0,{opacity:1}],[W,{opacity:1}],[W+110,{opacity:0}],[T,{opacity:0}]]));
+  }
+  cutTill=born+T;t1=setTimeout(pay,W);t2=setTimeout(endCut,T);
+  cutEnd=()=>{clearTimeout(t1);clearTimeout(t2);cutEnd=cutSkip=null;cutTill=0;box.hidden=true;box.innerHTML='';run.forEach(a=>a.cancel());pay()};
+  cutSkip=()=>{if(now()-born<250||cutLeft()<=OUT)return;run.forEach(a=>{a.currentTime=W});cutTill=now()+OUT;clearTimeout(t1);clearTimeout(t2);t2=setTimeout(endCut,OUT);pay()};
+};
+// The bigger the bonus, the bigger the strip.
+const bonusCut=(p,lines,f)=>{
+  const n=lines.length;showCut(strip(p,'+'+(1+2*n)),(full()?800:1000)+n*70,f);
+  $('cut').style.setProperty('--z',.84+n*.04);$('cut').className='';$('cut').querySelector('.cp b').textContent=lines.map(k=>['Row','Column','Box'][k]).join(' + ');snd.slash();
+};
+// Both players, at the start. It says whether it is showing; if not, f has already run.
+const versus=f=>{
+  if(!cutOn()){f?.();return false}
+  showCut(`<div class="dim"></div>${strip(0)}${strip(1)}<svg class="cv" viewBox="0 0 330 290">${letters('VS',10,24)}</svg>`,full()?1500:1700,f);
+  $('cut').style.setProperty('--z',1);$('cut').className='vs';$('cut').querySelectorAll('.cp b').forEach((e,p)=>{e.textContent=S.names[p]});snd.slash();snd.slash(.12);snd.slam(.5);buzz(30);return true;
+};
+// Any press sends a cut-in away. The two strips at the start hide the whole game, so there a key does nothing else.
+for(const t of['pointerdown','keydown'])addEventListener(t,e=>{if(!cutSkip)return;if($('cut').className&&t==='keydown')e.stopPropagation();if(!e.repeat)cutSkip()},true);
 
 /* ---------- the computer player ---------- */
 // Name, how often it slips, how often it spots a cell that finishes something, how often it avoids setting one up for you.
@@ -661,21 +760,21 @@ const render=()=>{
 const fullLines=i=>[0,1,2].filter(k=>rcb.every((u,j)=>u[k]!==rcb[i][k]||S.val[j]));
 const clearPeers=(i,d)=>rcb.forEach((u,j)=>{if(u.some((q,k)=>q===rcb[i][k]))S.notes[j]&=~(1<<d)});
 
-/* a right number: the cell fills with the player's color and the points go to the score */
-const landHit=(i,d,p,lines,total,plus)=>{
-  const el=cells[i],[r,c]=rcb[i];
+/* a right number: the cell fills with the player's color */
+const landHit=(i,d,p)=>{
+  const el=cells[i];
   if(S.mode==='duel')an(el,[{clipPath:'circle(0% at 50% 50%)',zIndex:4},{clipPath:'circle(75% at 50% 50%)',zIndex:4}],{duration:solo()&&p?420:220},FADE);
   an(el.firstElementChild,FADE,{duration:200},FADE);
-  snd.place(S.streak[p]++);buzz(lines.length?25:14);
-  if(plus)popScore(p,'+'+plus);
-  rollScore(p,total,120);
-  if(lines.length){
-    snd.line(lines.length);
-    // A finished line lights up once, outward from the last number.
-    const lit=[{backgroundColor:TINT[p],color:'#15171a',offset:0}];
-    lines.forEach(k=>rcb.forEach((u,j)=>{if(u[k]===rcb[i][k])an(cells[j],lit,{duration:460,delay:60+Math.max(Math.abs(u[0]-r),Math.abs(u[1]-c))*24},lit)}));
-  }
+  snd.place(S.streak[p]++);buzz(14);
   if(S.val.filter(q=>q===d).length===9)snd.digit();
+};
+/* then the points go to the score, and a finished line lights up once, outward from the last number */
+const payOut=(i,p,lines,total,plus)=>{
+  const[r,c]=rcb[i],lit=[{backgroundColor:TINT[p],color:'#15171a',offset:0}];
+  if(plus)popScore(p,'+'+plus);
+  rollScore(p,total,120);if(!lines.length)return;
+  snd.line(lines.length);buzz(25);
+  lines.forEach(k=>rcb.forEach((u,j)=>{if(u[k]===rcb[i][k])an(cells[j],lit,{duration:460,delay:60+Math.max(Math.abs(u[0]-r),Math.abs(u[1]-c))*24},lit)}));
 };
 /* a wrong number: it shows crossed out for a moment and the board gives a small shake */
 const wrongHit=(i,d,p)=>{
@@ -702,15 +801,17 @@ const place=(i,d,p)=>{
   if(S.sol[i]===d){
     S.val[i]=d;S.own[i]=p;S.notes[i]=0;clearPeers(i,d);S.last={i,d};
     const lines=fullLines(i),pts=1+2*lines.length,was=S.score[p]-S.score[1-p];S.score[p]+=pts;
-    const done=S.val.every(Boolean);if(!done)nextTurn();else render();
-    landHit(i,d,p,lines,S.score[p],pts);
+    const done=S.val.every(Boolean),g=S,cut=!!lines.length&&cutOn(),pay=()=>{if(S!==g)return;payOut(i,p,lines,S.score[p],pts);if(cut&&!done)turnFx(S.turn)};
+    if(cut)rolling[p]=-1; // the old score stays up until the points land
+    if(!done)nextTurn(cut);else render();
+    landHit(i,d,p);if(cut)bonusCut(p,lines,pay);else pay();
     say(`${done?'':next()+' '}${doer(p)} ${was<0&&was+pts>0?`took the lead with +${pts}`:`got +${pts}`}${was<0&&was+pts>0?'':lines.length?' for finishing a '+lines.map(k=>['row','column','box'][k]).join(' and a '):''}.`);
     if(done)endDuel();
   }else{S.score[p]--;if(S.miss)S.miss[p]++;S.last={i,d};S.notes[i]&=~(1<<d);nextTurn();wrongHit(i,d,p);popScore(p,'−1');rollScore(p,S.score[p],150);say(`${next()} ${doer(p)} lost a point: ${d} doesn’t go there.`)}
 };
-// It waits a moment, as if thinking, and never while a window is open or the page is hidden.
+// It waits a moment, as if thinking, and never while a window or a cut-in is showing or the page is hidden.
 const botTick=dt=>{
-  if(!botTurn()||document.hidden||dlg())return;
+  if(!botTurn()||document.hidden||dlg()||now()<cutTill)return;
   S.think??=1100+Math.random()*900;if((S.think-=dt)>0)return;
   S.think=null;place(...botPick(S.val,S.sol,S.bot),1);
 };
@@ -721,9 +822,9 @@ const record=k=>{const r=store.get('rec',{})?.[k];return Array.isArray(r)&&r.len
 const endDuel=()=>{const[a,b]=S.score,w=ahead();if(solo())S.wins=record(S.bot);if(w>=0)S.wins[w]++;
   if(solo()&&w>=0)store.set('rec',{0:record(0),1:record(1),2:record(2),[S.bot]:S.wins});
   finish(w,w<0?'It’s a draw':solo()&&!w?'You win':`${S.names[w]} wins`,`${S.names[0]} ${minus(a)}, ${S.names[1]} ${minus(b)}`)};
-const nextTurn=()=>{
+const nextTurn=quiet=>{
   S.turn^=1;S.left=S.limit*1000;const p=S.turn;
-  saveDuel();render();turnFx(p);
+  saveDuel();render();if(!quiet)turnFx(p);
 };
 const turnFx=p=>{snd.turn(p);an(figOf(p).closest('.side').querySelector('.tag'),FADE,{},FADE)};
 const finish=(win,title,sub)=>{
@@ -733,12 +834,12 @@ const finish=(win,title,sub)=>{
   if(m)$('overN').textContent=`Cells ${c.join('–')}, bonuses ${c.map((n,p)=>(S.score[p]-n+m[p])/2).join('–')}, lost points ${m.join('–')}`;
   if(S.mode==='duel'){saveDuel();$('clock').textContent=''}$('again').disabled=false;$('again').textContent='Rematch';$('toMenu').textContent=S.mode==='race'?'Back to room':'Home';shutDlg();tray(false);render();$('again').focus({preventScroll:true});
   const iWon=solo()?!win:S.mode==='duel'?win>=0:win===S.me;
-  after(S.mode==='duel'?400:120,()=>{if(!S?.over)return;if(win>=0&&iWon){snd.win();buzz([30,50,60])}else snd.lose()});
+  const jingle=()=>{if(!S?.over)return;if(win>=0&&iWon){snd.win();buzz([30,50,60])}else snd.lose()},wait=cutLeft();if(wait)setTimeout(jingle,wait);else after(S.mode==='duel'?400:120,jingle);
   an($('over'),FADE,{duration:300},FADE);
 };
 const swap=f=>{f();an($('play'),FADE,{},FADE)};
 const view=v=>{app.dataset.view=v;$('home').hidden=v!=='home';$('play').hidden=v!=='play'};
-const dealIn=()=>cells.forEach((b,i)=>an(b,[{opacity:0},{opacity:1}],{duration:200,delay:(rcb[i][0]+rcb[i][1])*12,fill:'backwards'}));
+const dealIn=()=>cells.map((b,i)=>an(b,[{opacity:0},{opacity:1}],{duration:200,delay:(rcb[i][0]+rcb[i][1])*12,fill:'backwards'}));
 const open=()=>{view('play');document.querySelector('.b .tag').textContent=solo()?'Thinking…':'Your turn';$('clock').textContent='';$('menuT').innerHTML=S.mode==='race'?'End<span> game</span>':'Home';$('menu').setAttribute('aria-label',S.mode==='race'?'End game':'Home');shutDlg();tray(false);delete app.dataset.room;app.dataset.mode=S.mode;S.streak=[0,0];rolling[0]=rolling[1]=0;sel=S.val.findIndex(q=>!q);if(sel<0)sel=40;noteOn=false;for(const p of[0,1]){dress(p,p&&solo()?S.rv:S.mode==='duel'?pref.ch[p]:p===S.me?pref.ch[0]:net.oppCh);}veil.hidden=S.mode==='duel';if(!veil.hidden)veil.innerHTML='';render()};
 
 /* ---------- same-screen duel ---------- */
@@ -749,7 +850,8 @@ const startDuel=(first=0,wins=[0,0],bot=null,rv=pref.rv)=>{
   swap(()=>{
     S={mode:'duel',lv:pref.lv,...g,val:g.puz.slice(),own:Array(81).fill(-1),notes:Array(81).fill(0),turn:first,first,score:[0,0],limit,left:limit*1000,names:vs?[$('name0').value.trim().slice(0,14)||'You',CAST[rv].name]:[typed(0),typed(1)],wins,over:null,miss:[0,0],last:null,...vs&&{bot,rv,think:null}};
     open();say(`${solo()&&!first?'You go':S.names[first]+' goes'} first.${botTurn()?'':' Pick an empty cell, then a number.'}`);saveDuel();cells[sel].focus({preventScroll:true});
-    dealIn();turnFx(S.turn);
+    // the numbers come in when the cut-in goes
+    const game=S,deal=dealIn().filter(Boolean);if(versus(()=>{deal.forEach(a=>a.play());if(S===game)turnFx(game.turn)}))deal.forEach(a=>a.pause());
   });
 };
 const saveDuel=()=>{if(S?.mode==='duel')store.set('duel',S.over?null:S)};
@@ -859,14 +961,14 @@ const toRoom=()=>{
 const startRace=()=>{
   const puz=[...net.puzzle].map(Number),{sol}=solve(puz,1),host=net.role==='host';flashMsg='';net.live=true;net.doneAt=0;
   S={mode:'race',lv:net.lv,puz,sol,val:puz.slice(),own:puz.map(q=>q?-1:host?0:1),notes:Array(81).fill(0),me:host?0:1,names:host?[net.name,net.opp]:[net.opp,net.name],wins:net.wins,oppMask:blank(),startAt:now()+3000,lock:0,over:null,turn:-1,streak:[0,0]};
-  swap(()=>{open();say('')});
+  swap(()=>{open();say('')});versus();
 };
 const raceEnter=d=>{
   if(net?.st!=='play')return;
   const i=sel;
   if(noteOn)return pencil(d);
   if(S.sol[i]===d){
-    S.val[i]=d;S.notes[i]=0;clearPeers(i,d);say('');render();landHit(i,d,S.me,fullLines(i),S.puz.filter((q,j)=>!q&&S.val[j]).length,0);
+    S.val[i]=d;S.notes[i]=0;clearPeers(i,d);say('');render();landHit(i,d,S.me);payOut(i,S.me,fullLines(i),S.puz.filter((q,j)=>!q&&S.val[j]).length,0);
     net.mask=S.puz.map((q,j)=>!q&&S.val[j]?1:0).join('');
     if(S.val.every(Boolean)){net.ms=Math.max(1,Math.round(now()-S.startAt));net.st='done';net.doneAt=now();$('clock').textContent=fmt(net.ms);say('Finished. Checking the times…')}
     publish();sync();
@@ -1049,7 +1151,7 @@ const goBack=()=>{
 let booted=false;
 const goHome=()=>{
   if(S?.mode==='duel')saveDuel();shutDlg();tray(false);
-  S=null;view('home');for(const k of['turn','win','me','lock','over','solo','note'])delete app.dataset[k];
+  S=null;endCut();view('home');for(const k of['turn','win','me','lock','over','solo','note'])delete app.dataset[k];
   for(const p of[0,1])dress(p,pref.ch[p]);
   goTo(page);booted=true;
 };
@@ -1076,13 +1178,14 @@ $('helpBtn').addEventListener('click',()=>openDlg('help'));$('helpBtn2').addEven
 $('mBot').addEventListener('click',()=>goTo('bot'));$('mDuel').addEventListener('click',()=>goTo('duel'));$('mRace').addEventListener('click',()=>goTo('race'));$('back').addEventListener('click',goBack);
 const drawPrefs=()=>{
   document.documentElement.dataset.fx=full()?'full':'calm';
-  $('fxBtn').setAttribute('aria-checked',full());$('sndBtn').setAttribute('aria-checked',!!pref.snd);
+  $('fxBtn').setAttribute('aria-checked',full());$('sndBtn').setAttribute('aria-checked',!!pref.snd);$('cutBtn').setAttribute('aria-checked',pref.cut!==false);
 };
 const setFx=v=>{pref.fx=v;store.set('pref',pref);drawPrefs()};
 const flipSnd=()=>{pref.snd=!pref.snd;store.set('pref',pref);drawPrefs();if(pref.snd){wake();snd.unlock()}};
 lessMotion.addEventListener?.('change',drawPrefs);
 $('fxBtn').addEventListener('click',()=>setFx(full()?'calm':'full'));
 $('sndBtn').addEventListener('click',flipSnd);
+$('cutBtn').addEventListener('click',()=>{pref.cut=pref.cut===false;store.set('pref',pref);drawPrefs()});
 seg('levels',LV.map((l,i)=>[i,l[0]]),()=>pref.lv,v=>{pref.lv=v;lvNote();if(net?.role==='host'){net.lv=v;remember();publish()}});lvNote();
 const botNote=()=>{const[w,l]=record(pref.bot);$('botNote').textContent=w+l?`You’ve won ${w} and lost ${l}.`:BOTS[pref.bot][4]};
 seg('bots',BOTS.map((b,i)=>[i,b[0]]),()=>pref.bot,v=>{pref.bot=v;botNote()});botNote();
@@ -1154,13 +1257,13 @@ setInterval(()=>{
     botTick(dt);if(S.over)return;
     const s=Math.ceil(S.left/1000);$('clock').textContent=S.limit?s+' s':'';
     if(!S.limit||document.hidden||dlg())return;
-    S.left-=dt;$('timeFill').style.transform=`scaleX(${Math.max(0,S.left/(S.limit*1000))})`;$('timeBar').classList.toggle('low',s<6);
+    if(t>=cutTill)S.left-=dt;$('timeFill').style.transform=`scaleX(${Math.max(0,S.left/(S.limit*1000))})`;$('timeBar').classList.toggle('low',s<6);
     if(s!==lastSec){lastSec=s;if(s<6&&s>0){snd.tick();an($('clock'),[{opacity:.4},{opacity:1}])}}
     if(S.left<=0){const p=S.turn;S.score[p]--;if(S.miss)S.miss[p]++;S.last=null;nextTurn();popScore(p,'−1');rollScore(p,S.score[p],0);snd.wrong();say(`${next()} ${doer(p)} ran out of time and lost a point.`)}
     return;
   }
   const live=t>=S.startAt,lk=t<S.lock;
-  if(!live){veil.hidden=false;const n=Math.min(3,Math.ceil((S.startAt-t)/1000));if(veil.textContent!==String(n)){veil.innerHTML=`<span class="num">${n}</span>`;snd.count();buzz(20);an(veil.firstChild,[{opacity:0},{opacity:1,offset:.15},{opacity:1,offset:.7},{opacity:.4}],{duration:950},[{opacity:.2},{opacity:1}])}}
+  if(!live){veil.hidden=false;const n=Math.min(3,Math.ceil((S.startAt-t)/1000));if(veil.textContent!==String(n)){veil.innerHTML=`<span class="num">${n}</span>`;if(t>=cutTill){snd.count();buzz(20)}an(veil.firstChild,[{opacity:0},{opacity:1,offset:.15},{opacity:1,offset:.7},{opacity:.4}],{duration:950},[{opacity:.2},{opacity:1}])}}
   else if(!veil.hidden){veil.hidden=true;render();dealIn();snd.count(true);buzz(30)}
   if(net?.st==='play')$('clock').textContent=live?fmt(t-S.startAt):'0:00';
   if(lk)$('lock').lastElementChild.textContent=`Locked ${Math.ceil((S.lock-t)/1000)}`;
