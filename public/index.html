@@ -453,6 +453,14 @@ dialog>*+*{margin-top:14px}dialog h2{font-size:20px}dialog h3{font-size:16px}dia
 #hueS{margin:0 0 6px;min-height:21px;font-size:14px;line-height:1.5;color:var(--soft)}#pick h3{margin:0 0 8px;font-size:16px}#pick #hueBox{margin-bottom:12px}
 @media(max-width:359px){.chg{padding-inline:4px}}
 @media(max-width:419px){.hues{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* keys and buttons go down under your finger */
+.pad button{box-shadow:inset 0 -4px 0 #0000003d}
+.pad button[aria-disabled=true]{box-shadow:none}
+#app[data-me="0"][data-turn="1"]:not([data-note]) .pad button{box-shadow:inset 0 -4px 0 #0000003d}
+.pad button:active:not([aria-disabled=true]){translate:0 2px;box-shadow:inset 0 -1px 0 #0000003d}
+#app[data-note] .pad button:active:not([aria-disabled=true]){background:color-mix(in srgb,var(--me) 45%,transparent)}
+.btn:active:not(:disabled),.chg:active,.link:active,#demo:active,.seg button:active{translate:0 2px}
+#app[data-view=play] .bar .btn:active:not(:disabled){background:#ffffff33}#app[data-view=play] #notes[aria-pressed=true]:active{background:#c8d3e6}
 [data-fx=calm] :is(*,*::before,*::after){animation:none!important;transition:none!important}
 </style>
 </head>
@@ -595,7 +603,7 @@ const noise=(d=.08,f=900,v=.4,at=0,to=0)=>{if(!pref.snd||!ac||document.hidden)re
 const note=n=>262*2**(([0,2,4,7,9][n%5]+12*(n/5|0))/12);
 const snd={
   tap(){tone(520,.05,{v:.16,to:760});noise(.03,3000,.12)},
-  pick(i){tone(note(3+(i%9))*1.5,.06,{type:'sine',v:.16})},
+  pick(i,d){noise(.02,2600,.09);tone(d?note(1+d):note(3+(i%9))*1.5,d?.1:.06,{type:'sine',v:.16})},
   place(n){noise(.06,1400,.25);tone(150,.1,{type:'sine',v:.35,to:70});tone(note(4+Math.min(n,11)),.2,{v:.26,at:.015})},
   line(k){for(let i=0;i<3+k;i++)tone(note(5+i),.24,{v:.17,at:.08+i*.06})},
   digit(){[8,10,12].forEach((n,i)=>tone(note(n),.3,{type:'sine',v:.2,at:.25+i*.07}))},
@@ -923,11 +931,30 @@ const tenths=ms=>fmt(ms)+'.'+(ms/100%10|0);
 const solo=()=>S?.mode==='duel'&&okBot(S.bot),botTurn=()=>solo()&&S.turn===1&&!S.over,canNote=()=>S.mode==='race'||solo();
 const mine=()=>solo()?0:S.mode==='duel'?S.turn:S.me; // whose color the keys and the cursor have
 
+/* Every tap on the board gets one small answer, over in about a quarter of a second. An empty cell: the frame lands
+   and a faint wave of your color runs along its row, column and box. A number: it hops, and so do its twins. A cell
+   worth extra: the lines it finishes light up. A new tap cuts the last one short. Calm only fades the cell. */
+let felt=[];
+const feel=i=>{
+  felt.forEach(a=>a&&a.cancel());
+  const d=S.val[i],own=S.own[i]>=0,[r,c]=rcb[i],frame=cur.firstElementChild,tint=n=>`color-mix(in srgb,var(--me) ${n}%,var(--cell))`;
+  const flash={backgroundColor:own?'#ffffff80':'color-mix(in srgb,var(--me) 50%,transparent)',offset:0};
+  felt=[an(frame,[{...flash,transform:'scale(1.26)'},{transform:'scale(.93)',offset:.55},{transform:'none'}],{duration:230},[flash])];
+  if(!full())return;
+  if(d){cells.forEach((b,j)=>{if(S.val[j]===d)felt.push(an(b.firstElementChild,[{transform:'none'},{transform:`scale(${j===i?1.34:1.16})`,offset:.4},{transform:'none'}],{duration:j===i?230:210,delay:j===i?0:50}))});return}
+  const ends=[0,1,2].filter(k=>S.mode==='duel'&&rcb.every((u,j)=>j===i||u[k]!==rcb[i][k]||S.val[j]));
+  felt.push(an(cells[i].querySelector('.w'),[{transform:'none'},{transform:'scale(1.3)',offset:.4},{transform:'none'}],{duration:260}));
+  rcb.forEach((u,j)=>{
+    const near=[0,1,2].filter(k=>u[k]===rcb[i][k]);if(j===i||!near.length)return;
+    const on=near.some(k=>ends.includes(k)),o={duration:on?380:260,delay:Math.max(Math.abs(u[0]-r),Math.abs(u[1]-c))*16};
+    felt.push(S.own[j]>=0?on&&an(cells[j],[{opacity:.72},{opacity:1}],o):an(cells[j],[{backgroundColor:tint(on?38:20),offset:0}],o));
+  });
+};
 const pick=(i,quiet)=>{
   if(!S)return;sel=i;render();cells[i].focus({preventScroll:true});
   if(!started()||S.over)return;
-  if(!quiet)buzz(8);snd.pick(i);
-  an(cells[i],[{transform:'scale(.84)'},{transform:'scale(1.05)',offset:.6},{transform:'none'}],{duration:200},[{opacity:.6},{opacity:1}]);
+  if(!quiet)buzz(8);snd.pick(i,S.val[i]);feel(i);
+
 };
 const nope=(el,msg)=>{an(el,[0,-1,1,-.7,.5,0].map(k=>({transform:`translateX(${k*6}px)`})),{duration:220},[{opacity:.4},{opacity:1}]);snd.nope();buzz([10,30,10]);if(msg)say(msg)};
 
@@ -1466,10 +1493,11 @@ addEventListener('pointerdown',e=>{
   const el=e.target.closest?.('button,input,#lock');
   if(!el||el.classList.contains('c')||el.parentNode===$('pad'))return;
   if(el.id==='lock')return nope($('padw'));
-  if(el.tagName==='BUTTON'){if(el.disabled)return nope(el);buzz(12);an(el,[{opacity:.55},{opacity:1}],{duration:180},[{opacity:.55},{opacity:1}])}
+  if(el.tagName==='BUTTON'){if(el.disabled)return nope(el);buzz(12);an(el,[{transform:'scale(.97)',opacity:.7},{transform:'none',opacity:1}],{duration:180},[{opacity:.55},{opacity:1}])}
   snd.tap();
 },true);
 for(const t of['pointerup','keydown'])addEventListener(t,wake,true);
+addEventListener('touchstart',()=>{},{passive:true}); // iPhones show a pressed button only when the page listens for touches
 
 addEventListener('keydown',e=>{
   if(!S||S.over||dlg()||e.target.tagName==='INPUT'||e.ctrlKey||e.metaKey||e.altKey)return;
