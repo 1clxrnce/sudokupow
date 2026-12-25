@@ -410,11 +410,15 @@ dialog>*+*{margin-top:14px}dialog h2{font-size:20px}dialog h3{font-size:16px}dia
 @media(hover:hover){.way:hover{background:#40578a}#front #resume:hover,#resume[hidden]~#mBot:hover{background:#4a7cc8}.link:hover{background:#ffffff1f}}
 /* the picture. Phones: a player on each side of the board */
 #hero{cursor:pointer;container-type:size;flex:1 1 0;min-height:0;max-height:min(56vw,300px);--t:var(--c0)}
-#match{height:100%;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px}
+#match{height:100%;display:grid;grid-template:minmax(0,1fr) auto/minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:4px 10px}#mini{grid-area:1/2/3/3}#pl0{grid-area:1/1}#pl1{grid-area:1/3}#demo{grid-area:2/3;justify-self:center}
 #mini{display:block;width:min(100cqh,56cqw);border-radius:6px;font:500 62px/1 "Libre Franklin","Franklin Gothic Medium",system-ui,sans-serif;text-anchor:middle;fill:#15191f;stroke:none}
 #mini path:not([fill],.m0,.m1){fill:none;stroke:#c3ccda;stroke-width:3}#mini path.k:not([fill]){stroke:#2c4268;stroke-width:7}.m0{fill:var(--c0)}.m1{fill:var(--c1)}
 .pl{display:grid;justify-items:center;gap:4px;text-align:center;line-height:1.2}.pl .av{width:min(56px,100%)}.pl b{max-width:100%;font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pl i{font-style:normal;font-size:20px;font-weight:700}.pl i:empty{display:none}
-#pl0{order:-1;--t:var(--c0)}#pl1{order:1;--t:var(--c1)}
+/* the demo's button: only a sign on phones, with words next to the bigger board */
+#demo{display:flex;align-items:center;justify-content:center;gap:6px;width:44px;height:44px;border-radius:22px;background:#33476f;color:#fff;font-size:15px;font-weight:600}
+#demo svg{width:20px;height:20px;fill:currentColor;stroke:none}#demo[data-on="1"] .go,#demo[data-on="0"] .no{display:none}#demo span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(hover:hover){#demo:hover{background:#40578a}}
+#pl0{--t:var(--c0)}#pl1{--t:var(--c1)}
 @media(max-width:359px){#app[data-view=home][data-page=front] h1{font-size:20px}.link{padding:0 7px;font-size:14px}#app[data-view=home][data-page=front] .links{gap:0;margin-right:-7px}}
 @media(max-width:380px),(min-width:560px) and (max-width:759px){.way{gap:14px;padding-inline:14px 12px}.way .ic{width:30px;height:30px}#front #resume{padding-inline:14px}}
 @media(max-width:559px) and (min-height:700px){#app[data-view=home][data-page=front] #hero{display:block}}
@@ -427,18 +431,19 @@ dialog>*+*{margin-top:14px}dialog h2{font-size:20px}dialog h3{font-size:16px}dia
   .top{grid-area:t}#app[data-view=home][data-page=front] #lead{grid-area:l;margin:0 0 18px;font-size:17px}#lead b{font-size:clamp(28px,3.4vw,40px)}
   #front{grid-area:f;margin:0}#netSay{grid-area:2/1/3/3}
   #app[data-view=home][data-page=front] #hero{display:block}#hero{grid-area:h;align-self:center;justify-self:center;width:min(100%,100svh - 212px);max-height:none;container-type:normal}
-  #match{height:auto;grid-template-columns:minmax(0,1fr);gap:10px}#mini{width:100%}
+  #match{height:auto;grid-template:auto auto auto/minmax(0,1fr);gap:10px}#mini{width:100%;grid-area:2/1}#pl1{grid-area:1/1}#pl0,#demo{grid-area:3/1}#demo{width:136px;height:44px}#demo span{position:static;width:auto;height:auto;clip-path:none}
   .pl{grid-template-columns:auto minmax(0,1fr) auto;align-items:center;justify-items:start;gap:10px;text-align:left}.pl .av{width:38px}.pl b{font-size:17px}.pl i{padding:0 10px;border-radius:6px;background:var(--t);line-height:32px}
-  #pl0{order:1}#pl1{order:-1}
 }
 @media(min-width:560px) and (max-height:640px){.way{min-height:62px;padding-block:6px 10px}#front{gap:10px}#front #resume{min-height:54px}#app[data-view=home][data-page=front] #lead{margin-bottom:12px;font-size:16px}}
 @media(min-width:1500px) and (min-height:820px){#app[data-view=home][data-page=front] #home{max-width:1320px;grid-template-columns:minmax(0,1fr) 480px}.way{min-height:92px}.way b{font-size:25px}.way small{font-size:17px}#front{gap:16px}#lead b{font-size:48px}#app[data-view=home][data-page=front] #lead{font-size:20px;margin-bottom:26px}}
 /* a phone on its side: no words, no players, just the board and the buttons */
 @media(min-width:560px) and (max-height:500px){
   #app[data-view=home][data-page=front]{min-height:0}#app[data-view=home][data-page=front] .mid{padding:6px 24px}
-  #app[data-view=home][data-page=front] #lead,.pl{display:none}#hero{width:min(100%,100svh - 70px)}
+  #app[data-view=home][data-page=front] #lead,.pl,#demo{display:none}#hero{width:min(100%,100svh - 70px)}
   #front{gap:6px}.way{min-height:46px;padding:2px 16px 5px;gap:14px}.way b{font-size:17px;line-height:1.15}.way small{font-size:13px;line-height:1.2}.way .ic{width:26px;height:26px}#front #resume{min-height:44px;padding:2px 16px 5px;font-size:16px}
 }
+/* a small board has no room for the words between the two sides of the row */
+@media(min-width:560px) and (max-width:759px){#demo{width:44px}#demo span{position:absolute;width:1px;height:1px;clip-path:inset(50%)}}
 /* choosing a color */
 .hues{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:0 0 6px}
 .hues button{display:grid;justify-items:center;gap:6px;min-height:64px;padding:6px 0;border-radius:8px;font-size:14px;line-height:1.2}
@@ -476,7 +481,7 @@ dialog>*+*{margin-top:14px}dialog h2{font-size:20px}dialog h3{font-size:16px}dia
       <p id="netSay" role="status"></p>
       <p id="lead"><b>Sudoku for two.</b> Every number you place claims its cell for your color.</p>
 
-      <div id="hero" aria-hidden="true"><div id="match"><div class="pl" id="pl1"></div><svg id="mini" viewBox="0 0 900 900"></svg><div class="pl" id="pl0"></div></div></div>
+      <div id="hero"><div id="match"><div class="pl" id="pl1" aria-hidden="true"></div><svg id="mini" viewBox="0 0 900 900" aria-hidden="true"></svg><div class="pl" id="pl0" aria-hidden="true"></div><button id="demo"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="go" d="M8 5l11 7-11 7z"/><path class="no" d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg><span></span></button></div></div>
       <div id="front" class="box">
         <button class="btn" id="resume" hidden><span>Continue your game</span><small id="resumeS"></small></button>
         <button class="way" id="mBot"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor"><circle cx="12" cy="7.5" r="4.2"/><path d="M4.0 20.9c0-5.5 3.4-8.0 8.0-8.0s8.0 2.5 8.0 8.0z"/></g></svg><span><b>Play solo</b><small>Against the computer</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -779,18 +784,49 @@ addEventListener('keydown',e=>{
 },true);
 
 /* ---------- the front page ----------
-   The board shows the game you can continue. Without one it shows a made-up game. */
+   The board plays a made-up game by itself, in the colors and avatars you chose.
+   It runs when animations are on. The button next to it plays and pauses it either way. */
+const DEMO={val:'093004710046507932071239400400003620730026184060081357104000890689000273000608541',sol:'293864715846517932571239468418753629735926184962481357154372896689145273327698541',
+  own:'.1...10...1...0..0..00............1.....01....1..1.1.10.0...11..0....0.0........0',moves:[45,30,55,25,68,73,58,74,3,48,57,38,9,26,59,47,18,13,72,39,29,4,0,62,31,66,8,35,76,67,28]};
+let demoAt,demoT=0,demoOn=null; // demoOn: what the button was last set to
+const demoReset=()=>{demoAt={k:0,val:[...DEMO.val].map(Number),own:[...DEMO.own].map(c=>c==='.'?-1:+c),score:[12,11],last:-1,got:0,lines:[]}};
+const demoGoes=()=>demoOn??full();
+const demoBtn=()=>{const on=demoGoes(),b=$('demo');b.dataset.on=on?1:0;b.lastElementChild.textContent=on?'Pause demo':'Play demo'};
+const demoDraw=()=>{
+  const {val,own,score,last,got,lines}=demoAt,xy=i=>[i%9*100,(i/9|0)*100];
+  let h='<path fill="#fff" d="M0 0h900v900H0z"/>';
+  if(lines.length)h+=`<g opacity=".3">`+lines.map(([k,n])=>`<path class="m${own[last]}" d="${k===0?`M0 ${n*100}h900v100H0z`:k===1?`M${n*100} 0h100v900h-100z`:`M${n%3*300} ${(n/3|0)*300}h300v300h-300z`}"/>`).join('')+'</g>';
+  h+=val.map((v,i)=>{const [x,y]=xy(i),o=own[i];return v?`<g${i===last?' id="demoN"':''}>${o<0?'':`<path class="m${o?1:0}" d="M${x} ${y}h100v100h-100z"/>`}<text x="${x+50}" y="${y+72}"${o<0?'':' fill="#fff"'}>${v}</text></g>`:''}).join('');
+  h+=[1,2,3,4,5,6,7,8].map(k=>`<path class="${k%3?'':'k'}" d="M${k*100} 0V900M0 ${k*100}H900"/>`).join('');
+  if(last>=0){const [x,y]=xy(last);h+=`<path fill="none" d="M${x+5} ${y+5}h90v90h-90z" style="stroke:#15191f;stroke-width:10"/>`;
+    if(got>1){const a=Math.min(760,Math.max(0,x-20)),b=y>150?y-115:y+115;h+=`<g id="demoP"><rect x="${a}" y="${b}" width="140" height="100" rx="50" fill="#101b33"/><text x="${a+70}" y="${b+73}" fill="#fff">+${got}</text></g>`}}
+  $('mini').innerHTML=h;[0,1].forEach(p=>$('pl'+p).lastElementChild.textContent=score[p]);
+};
+const demoMove=()=>{
+  const d=demoAt,i=DEMO.moves[d.k],p=d.k%2;d.k++;d.val[i]=+DEMO.sol[i];d.own[i]=p;d.last=i;
+  d.lines=[0,1,2].filter(k=>rcb.every((u,j)=>u[k]!==rcb[i][k]||d.val[j])).map(k=>[k,rcb[i][k]]);d.got=1+2*d.lines.length;d.score[p]+=d.got;demoDraw();
+  const box={transformBox:'fill-box',transformOrigin:'center'},n=$('demoN'),q=$('demoP');Object.assign(n.style,box);
+  an(n,[{transform:'scale(.3)'},{transform:'scale(1.18)',offset:.6},{transform:'none'}],{duration:300});
+  if(q){Object.assign(q.style,box);an(q,[{transform:'translateY(40%) scale(.4)',opacity:0},{transform:'scale(1.12)',opacity:1,offset:.6},{transform:'none',opacity:1}],{duration:320});an($('pl'+p).lastElementChild,[{transform:'none'},{transform:'scale(1.25)',offset:.4},{transform:'none'}],{duration:320})}
+};
+const demoTick=()=>{
+  demoT=0;if(app.dataset.view!=='home'||page!=='front')return;
+  let wait=500;demoBtn();
+  // on a small phone the board is not there, and behind a window or another tab it waits
+  if(demoGoes()&&!document.hidden&&$('demo').checkVisibility()&&!document.querySelector('dialog[open]')){
+    if(demoAt.k<DEMO.moves.length){demoMove();wait=demoAt.k===DEMO.moves.length?4000:demoAt.got>1?1500:1000}else{demoReset();demoDraw();wait=1200}
+  }
+  demoT=setTimeout(demoTick,wait);
+};
 const heroIn=()=>{
-  const d=store.get('duel',null),ok=okDuel(d);paint(ok?d.col:pref.col);
-  const V=ok?d.val:[...'093004710046507932071239400400003620730026184060081357104000890689000273000608541'].map(Number),O=ok?d.own:[...'.1...10...1...0..0..00............1.....01....1..1.1.10.0...11..0....0.0........0'].map(c=>c==='.'?-1:+c);
-  $('mini').innerHTML='<path fill="#fff" d="M0 0h900v900H0z"/>'+V.map((v,i)=>{const x=i%9*100,y=(i/9|0)*100,o=O[i];return v?(o<0?'':`<path class="m${o?1:0}" d="M${x} ${y}h100v100h-100z"/>`)+`<text x="${x+50}" y="${y+72}"${o<0?'':' fill="#fff"'}>${+v}</text>`:''}).join('')
-    +[1,2,3,4,5,6,7,8].map(k=>`<path class="${k%3?'':'k'}" d="M${k*100} 0V900M0 ${k*100}H900"/>`).join('');
-  [0,1].forEach(p=>{const e=$('pl'+p);e.innerHTML=avatar(p&&ok&&d.bot!=null?d.rv:pref.ch[p])+'<b></b><i></i>';e.children[1].textContent=ok?d.names[p]:p?'Rival':'You';e.children[2].textContent=ok?minus(d.score[p]):''});
+  paint(pref.col);demoReset();
+  [0,1].forEach(p=>$('pl'+p).innerHTML=avatar(pref.ch[p])+`<b>${p?'Rival':'You'}</b><i></i>`);
+  demoDraw();demoBtn();clearTimeout(demoT);demoT=setTimeout(demoTick,1200);
   if(booted)rise($('home'));
 };
+$('demo').addEventListener('click',e=>{e.stopPropagation();demoOn=!demoGoes();demoBtn();clearTimeout(demoT);if(demoOn)demoTick();else demoT=setTimeout(demoTick,500)});
 // a press on the picture does what the first button does
 $('hero').addEventListener('click',()=>$($('resume').hidden?'mBot':'resume').click());
-
 /* ---------- the computer player ---------- */
 // Name, how often it slips, how often it spots a cell that finishes something, how often it avoids setting one up for you.
 const BOTS=[['Easy',.18,.3,0,'Makes plenty of mistakes.'],['Medium',.1,.6,0,'Slips up now and then.'],['Hard',.02,1,.9,'Rarely wrong, and leaves you few easy points.']];
