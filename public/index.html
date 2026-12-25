@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Sudoturf</title>
-<meta name="claude:search" content="Sudoturf, a 1v1 Sudoku game for two people, or for one against the computer. Players take turns on a shared board, claim cells in their own color and score bonuses for finishing rows, columns and boxes. Online, two people race to solve the same puzzle first and can send quick emoji reactions. Deep navy with a white board, a muted color for each player, and simple flat avatars, light and dark. Also called Sudoku versus, Sudoku battle or multiplayer Sudoku.">
+<meta name="claude:search" content="Sudoturf, a 1v1 Sudoku game for two people, or for one against the computer. Players take turns on a shared board, claim cells in red or blue and score bonuses for finishing rows, columns and boxes. Online, two people race to solve the same puzzle first and can send quick emoji reactions. Deep navy with a white board, muted red and blue, and simple flat avatars, light and dark. Also called Sudoku versus, Sudoku battle or multiplayer Sudoku.">
 <meta name="description" content="Sudoku for two. Take turns on one board, play against the computer, or race a friend online.">
 <meta property="og:title" content="Sudoturf">
 <meta property="og:description" content="Sudoku for two. Take turns on one board, play against the computer, or race a friend online.">
@@ -12,20 +12,16 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;700&display=swap">
 <style>
-/* Navy ground, white sheet. Solid color marks what you can press and whose something is: each player has one color. */
+/* Navy ground, white sheet. Solid color marks what you can press and whose something is: only red and blue. */
 :root{color-scheme:dark;
   --ground:#101b33;--bg:#17191e;--cell:#1b1e25;--ink:#f1f1ef;--soft:#a9afba;--hair:#363c48;--rule:#8590a5;--peer:#242c3b;--same:#3b4961;--p:#262a33;--s:#46495a;
-  --red:#b5463b;--blue:#3b6bb2;--red-t:#f0988d;--blue-t:#9dbdf2;--green:#287b46;--green-t:#89cd9b;--purple:#814fb2;--purple-t:#c9aaee;--orange:#ab5e0c;--orange-t:#ebab79;--pink:#b2437b;--pink-t:#eda0c1}
+  --red:#b5463b;--blue:#3b6bb2;--red-t:#f0988d;--blue-t:#9dbdf2}
 /* phones from before 2024 have no light-dark(): they keep the dark colors above */
 @supports (color:light-dark(#000,#fff)){:root{color-scheme:light dark;
   --ground:light-dark(#1b2f54,#101b33);--bg:light-dark(#fff,#17191e);--cell:light-dark(#fff,#1b1e25);--ink:light-dark(#15191f,#f1f1ef);--soft:light-dark(#555c68,#a9afba);--hair:light-dark(#d0d7e2,#363c48);--rule:light-dark(#2c4268,#8590a5);--peer:light-dark(#e6ecf6,#242c3b);--same:light-dark(#c7d5ea,#3b4961);
-  --red:light-dark(#b23a2e,#b5463b);--blue:light-dark(#2a5da6,#3b6bb2);--red-t:light-dark(#a5342a,#f0988d);--blue-t:light-dark(#24508f,#9dbdf2);--green:light-dark(#146c39,#287b46);--green-t:light-dark(#00612e,#89cd9b);--purple:light-dark(#703d9f,#814fb2);--purple-t:light-dark(#643192,#c9aaee);--orange:light-dark(#9d5300,#ab5e0c);--orange-t:light-dark(#8c4a02,#ebab79);--pink:light-dark(#a1336c,#b2437b);--pink-t:light-dark(#932661,#eda0c1)}
+  --red:light-dark(#b23a2e,#b5463b);--blue:light-dark(#2a5da6,#3b6bb2);--red-t:light-dark(#a5342a,#f0988d);--blue-t:light-dark(#24508f,#9dbdf2)}
 #app{--p:color-mix(in srgb,var(--me) 9%,var(--cell));--s:color-mix(in srgb,var(--me) 30%,var(--cell))}}
 :root{--go:var(--blue);--go-t:var(--blue-t)}
-:root{--c0:var(--red);--c0t:var(--red-t);--c0h:#e3aca5;--c0f:#e58478;--c1:var(--blue);--c1t:var(--blue-t);--c1h:#a9bfe0;--c1f:#7fa8ea}
-:root[data-c0=red]{--c0:var(--red);--c0t:var(--red-t);--c0h:#e3aca5;--c0f:#e58478}:root[data-c0=blue]{--c0:var(--blue);--c0t:var(--blue-t);--c0h:#a9bfe0;--c0f:#7fa8ea}:root[data-c0=green]{--c0:var(--green);--c0t:var(--green-t);--c0h:#9fcaa9;--c0f:#69b980}:root[data-c0=purple]{--c0:var(--purple);--c0t:var(--purple-t);--c0h:#c7b4e0;--c0f:#b592de}:root[data-c0=orange]{--c0:var(--orange);--c0t:var(--orange-t);--c0h:#deb495;--c0f:#da9258}:root[data-c0=pink]{--c0:var(--pink);--c0t:var(--pink-t);--c0h:#e0adc2;--c0f:#dc86ac}
-:root[data-c1=red]{--c1:var(--red);--c1t:var(--red-t);--c1h:#e3aca5;--c1f:#e58478}:root[data-c1=blue]{--c1:var(--blue);--c1t:var(--blue-t);--c1h:#a9bfe0;--c1f:#7fa8ea}:root[data-c1=green]{--c1:var(--green);--c1t:var(--green-t);--c1h:#9fcaa9;--c1f:#69b980}:root[data-c1=purple]{--c1:var(--purple);--c1t:var(--purple-t);--c1h:#c7b4e0;--c1f:#b592de}:root[data-c1=orange]{--c1:var(--orange);--c1t:var(--orange-t);--c1h:#deb495;--c1f:#da9258}:root[data-c1=pink]{--c1:var(--pink);--c1t:var(--pink-t);--c1h:#e0adc2;--c1f:#dc86ac}
-
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -37,12 +33,12 @@ button,input{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none;touch-action:manipulation;user-select:none;-webkit-user-select:none}
 :focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .sr{position:absolute;top:0;left:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-#app{height:100%;min-height:600px;display:grid;grid-template:"a mid b" 100%/minmax(190px,1fr) minmax(0,620px) minmax(190px,1fr);overflow:clip;--me:var(--c0);--me-t:var(--c0t)}
-#app[data-me="1"]{--me:var(--c1);--me-t:var(--c1t)}
+#app{height:100%;min-height:600px;display:grid;grid-template:"a mid b" 100%/minmax(190px,1fr) minmax(0,620px) minmax(190px,1fr);overflow:clip;--me:var(--red);--me-t:var(--red-t)}
+#app[data-me="1"]{--me:var(--blue);--me-t:var(--blue-t)}
 /* players: a card each beside the sheet. The one whose turn it is, or who won, is filled in */
-.side{position:relative;align-self:center;width:min(100% - 24px,236px);display:flex;flex-direction:column;align-items:center;text-align:center;padding:24px 16px;gap:4px;border-radius:12px;color:#fff;transition:background-color .25s;--t:var(--c0);--h:var(--c0h);--soft:#c8d3e6;--rule:#ffffff94;--tt:#fff}
+.side{position:relative;align-self:center;width:min(100% - 24px,236px);display:flex;flex-direction:column;align-items:center;text-align:center;padding:24px 16px;gap:4px;border-radius:12px;color:#fff;transition:background-color .25s;--t:var(--red);--h:#e3aca5;--soft:#c8d3e6;--rule:#ffffff94;--tt:#fff}
 .a{grid-area:a;justify-self:end;margin-right:clamp(12px,100% - 248px,40px)}
-.b{grid-area:b;justify-self:start;margin-left:clamp(12px,100% - 248px,40px);--t:var(--c1);--h:var(--c1h)}
+.b{grid-area:b;justify-self:start;margin-left:clamp(12px,100% - 248px,40px);--t:var(--blue);--h:#a9bfe0}
 .fig{order:-1;width:116px;margin-bottom:12px;touch-action:manipulation}
 .side:not([data-empty]) :is(.fig,.bud) svg{border-radius:50%;box-shadow:0 0 0 3px #fff}
 .fig svg,.bud svg,.cast svg{display:block;width:100%;pointer-events:none}
@@ -136,8 +132,8 @@ dialog>*+*{margin-top:14px}dialog h2{font-size:20px}dialog h3{font-size:16px}dia
 .rules{margin:0;padding:0;list-style:none;display:grid;gap:4px}
 .rules li{display:grid;grid-template-columns:2.6em 1fr}
 .rules b{font-weight:600}
-.cast{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 14px;--t:var(--c0);--h:var(--c0h)}
-.cast[data-p="1"]{--t:var(--c1);--h:var(--c1h)}
+.cast{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 14px;--t:var(--red);--h:#e3aca5}
+.cast[data-p="1"]{--t:var(--blue);--h:#a9bfe0}
 .cast button{padding:0;font-size:15px;line-height:1.3;border-radius:8px}
 .cast svg{margin:0 auto 8px;max-width:84px;border-radius:50%}
 .cast button[aria-pressed=true]{font-weight:600}.cast button[aria-pressed=true] svg{box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--go)}
@@ -148,8 +144,8 @@ dialog>*+*{margin-top:14px}dialog h2{font-size:20px}dialog h3{font-size:16px}dia
 #app[data-view=play] .btn.alt{background:none}#app[data-view=play] #notes[aria-pressed=true]{background:var(--ink)}
 #app[data-view=play] #rxTray{background:var(--ground)}
 /* the frame has the color of whoever is to play */
-#app[data-turn="0"] .board,#app[data-view=play][data-mode=race][data-me="0"] .board,#app[data-win="0"] .board{--fr:var(--c0f)}
-#app[data-turn="1"] .board,#app[data-view=play][data-mode=race][data-me="1"] .board,#app[data-win="1"] .board{--fr:var(--c1f)}
+#app[data-turn="0"] .board,#app[data-view=play][data-mode=race][data-me="0"] .board,#app[data-win="0"] .board{--fr:#e58478}
+#app[data-turn="1"] .board,#app[data-view=play][data-mode=race][data-me="1"] .board,#app[data-win="1"] .board{--fr:#7fa8ea}
 /* the winner takes the stage */
 #app[data-view=play][data-win="0"]{background:#74281f}#app[data-view=play][data-win="1"]{background:#234c88}
 #app[data-view=play][data-win] :is(#overT,#overS,#overN,#round){color:#fff}#app[data-view=play][data-win] .side{--soft:#fff;--tt:#fff}#app[data-view=play][data-win] .side .nm{color:#fff}
@@ -157,8 +153,8 @@ dialog>*+*{margin-top:14px}dialog h2{font-size:20px}dialog h3{font-size:16px}dia
 #app[data-view=play][data-win] #edge{display:none}
 /* who is ahead, and by how much: the line between the colors moves with every point */
 #edge{display:none}
-#app[data-view=play] #edge{display:block;grid-area:1/1/2/-1;align-self:start;z-index:2;position:relative;height:8px;background:var(--c1);overflow:hidden}
-#edge i{position:absolute;inset:0 auto 0 0;width:var(--lead,50%);background:var(--c0);border-right:4px solid #fff;transition:width .4s ease-out}
+#app[data-view=play] #edge{display:block;grid-area:1/1/2/-1;align-self:start;z-index:2;position:relative;height:8px;background:var(--blue);overflow:hidden}
+#edge i{position:absolute;inset:0 auto 0 0;width:var(--lead,50%);background:var(--red);border-right:4px solid #fff;transition:width .4s ease-out}
 #edge::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:2px;margin-left:-1px;background:#ffffff80}
 #play{position:relative;height:100%;display:flex;flex-direction:column;gap:12px}
 .bar{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px}
@@ -171,7 +167,7 @@ dialog>*+*{margin-top:14px}dialog h2{font-size:20px}dialog h3{font-size:16px}dia
 .time i{display:block;height:100%;width:100%;transform-origin:left;background:var(--me-t)}
 .time.low i{background:var(--ink)}
 /* solo keeps your color on the keys, so the clock says for itself whose time it is */
-#app[data-turn="1"] .time:not(.low) i{background:var(--c1t)}
+#app[data-turn="1"] .time:not(.low) i{background:var(--blue-t)}
 .bw{flex:1;min-height:270px;container-type:size;display:grid;place-items:center;position:relative}
 .board{position:relative;width:min(100cqw,100cqh);aspect-ratio:1;container-type:inline-size;display:grid;grid-template:repeat(9,minmax(0,1fr))/repeat(9,minmax(0,1fr));border:2px solid var(--rule);background:var(--cell);transition:opacity .15s}
 #app[data-lock] .board{opacity:.45}
@@ -181,8 +177,8 @@ dialog>*+*{margin-top:14px}dialog h2{font-size:20px}dialog h3{font-size:16px}dia
 .c:nth-child(9n){border-right:0}.c:nth-child(n+73){border-bottom:0}
 .c.p{background:var(--p)}
 .c.s{background:var(--s);font-weight:600}
-.c.o0{background:var(--c0);color:#fff}.c.o1{background:var(--c1);color:#fff}
-.c.t0{color:var(--c0t)}.c.t1{color:var(--c1t)}
+.c.o0{background:var(--red);color:#fff}.c.o1{background:var(--blue);color:#fff}
+.c.t0{color:var(--red-t)}.c.t1{color:var(--blue-t)}
 :is(.c.o0,.c.o1).s{box-shadow:inset 0 0 0 3px #ffffff8c}
 .c:focus-visible{outline:0}
 .cur{position:absolute;left:0;top:0;width:calc(100%/9);height:calc(100%/9);pointer-events:none;z-index:6;transition:transform .12s ease-out}
@@ -220,7 +216,7 @@ dialog>*+*{margin-top:14px}dialog h2{font-size:20px}dialog h3{font-size:16px}dia
 #over{text-align:center;display:grid;gap:10px;justify-items:center;padding-bottom:8px}
 #overT{font-size:clamp(28px,5vw,38px);letter-spacing:-.02em;overflow-wrap:anywhere}
 #overS,#overN{color:var(--soft);margin-bottom:6px}#overN{font-size:15px}#overS:has(+#overN:not([hidden])){margin-bottom:-6px}
-#app[data-win="0"]{--go:var(--c0);--go-t:var(--c0t)}#app[data-win="0"] #overT{color:var(--c0t)}#app[data-win="1"] #overT{color:var(--c1t)}
+#app[data-win="0"]{--go:var(--red);--go-t:var(--red-t)}#app[data-win="0"] #overT{color:var(--red-t)}#app[data-win="1"] #overT{color:var(--blue-t)}
 #app[data-over] .time{visibility:hidden}
 /* the front page: the name and three buttons, in the middle of the ground */
 #lead{display:none}
@@ -355,8 +351,8 @@ dialog>*+*{margin-top:14px}dialog h2{font-size:20px}dialog h3{font-size:16px}dia
 #cut{position:fixed;inset:0;z-index:50;overflow:hidden;contain:strict;pointer-events:none;--i:#0a0b10;--w:max(106vw,min(640px + 95vw,318vh));--sx:0px}
 #cut.vs{--sx:16.5vw;pointer-events:auto}
 .dim,.fl{position:absolute;inset:0;background:#0a1122}#cut:not(.vs) .dim{opacity:.42}.fl{background:#fff;opacity:0;pointer-events:none}
-.cw{position:absolute;left:50%;top:var(--y,50%);width:min(var(--w)*var(--z,1),248vw);aspect-ratio:40/7;transform:translate(-50%,-50%) rotate(-6deg);--t:var(--c0);--h:var(--c0h)}
-.cw[data-p="1"]{--t:var(--c1);--h:var(--c1h)}
+.cw{position:absolute;left:50%;top:var(--y,50%);width:min(var(--w)*var(--z,1),248vw);aspect-ratio:40/7;transform:translate(-50%,-50%) rotate(-6deg);--t:var(--red);--h:#e3aca5}
+.cw[data-p="1"]{--t:var(--blue);--h:#a9bfe0}
 .vs .cw{width:var(--w)}
 .vs .cw[data-p="0"]{transform:translate(-50%,calc(-50% - var(--w)*.066)) rotate(-6deg) translateX(calc(var(--sx)*-1))}
 .vs .cw[data-p="1"]{transform:translate(-50%,calc(-50% + var(--w)*.066)) rotate(-6deg) translateX(var(--sx))}
@@ -372,8 +368,8 @@ dialog>*+*{margin-top:14px}dialog h2{font-size:20px}dialog h3{font-size:16px}dia
 .cp b{display:block;transform:skewX(-14deg);padding:1px .6em;border:.13em solid #fff;background:var(--i);color:#fff;font-weight:700;font-size:clamp(17px,12px + 1.3vw,36px);line-height:1.35;white-space:nowrap}
 .cw[data-p="1"] .cp{left:auto;bottom:auto;right:calc(50% - 50vw + var(--sx) + 5vw);top:78%}
 /* the win screen: over everything but the windows, always dark, in the winner's color */
-#win{position:fixed;inset:0;z-index:55;overflow:hidden;contain:strict;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:12px;--i:#0a0b10;--t:var(--c0);--h:var(--c0h)}
-#win[hidden]{display:none}#win[data-p="1"]{--t:var(--c1);--h:var(--c1h)}
+#win{position:fixed;inset:0;z-index:55;overflow:hidden;contain:strict;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:12px;--i:#0a0b10;--t:var(--red);--h:#e3aca5}
+#win[hidden]{display:none}#win[data-p="1"]{--t:var(--blue);--h:#a9bfe0}
 .wd{position:absolute;inset:0;background:#0a1122}
 .wd i{position:absolute;left:50%;top:42%;width:250vmax;height:250vmax;margin:-125vmax;background:repeating-conic-gradient(color-mix(in srgb,var(--t) 52%,#0a1122) 0 9deg,color-mix(in srgb,var(--t) 26%,#0a1122) 9deg 18deg)}
 .wa{position:relative;flex:none;width:min(116vw,900px,(100dvh - 200px)*1.351)}
@@ -409,16 +405,16 @@ dialog>*+*{margin-top:14px}dialog h2{font-size:20px}dialog h3{font-size:16px}dia
 #front :is(.way,#resume):active{translate:0 2px;box-shadow:inset 0 -2px 0 #0000003d}
 @media(hover:hover){.way:hover{background:#40578a}#front #resume:hover,#resume[hidden]~#mBot:hover{background:#4a7cc8}.link:hover{background:#ffffff1f}}
 /* the picture. Phones: a player on each side of the board */
-#hero{cursor:pointer;container-type:size;flex:1 1 0;min-height:0;max-height:min(56vw,300px);--t:var(--c0)}
+#hero{cursor:pointer;container-type:size;flex:1 1 0;min-height:0;max-height:min(56vw,300px);--t:var(--red)}
 #match{height:100%;display:grid;grid-template:minmax(0,1fr) auto/minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:4px 10px}#mini{grid-area:1/2/3/3}#pl0{grid-area:1/1}#pl1{grid-area:1/3}#demo{grid-area:2/3;justify-self:center}
 #mini{display:block;width:min(100cqh,56cqw);border-radius:6px;font:500 62px/1 "Libre Franklin","Franklin Gothic Medium",system-ui,sans-serif;text-anchor:middle;fill:#15191f;stroke:none}
-#mini path:not([fill],.m0,.m1){fill:none;stroke:#c3ccda;stroke-width:3}#mini path.k:not([fill]){stroke:#2c4268;stroke-width:7}.m0{fill:var(--c0)}.m1{fill:var(--c1)}
+#mini path:not([fill],.m0,.m1){fill:none;stroke:#c3ccda;stroke-width:3}#mini path.k:not([fill]){stroke:#2c4268;stroke-width:7}.m0{fill:var(--red)}.m1{fill:var(--blue)}
 .pl{display:grid;justify-items:center;gap:4px;text-align:center;line-height:1.2}.pl .av{width:min(56px,100%)}.pl b{max-width:100%;font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pl i{font-style:normal;font-size:20px;font-weight:700}.pl i:empty{display:none}
 /* the demo's button: only a sign on phones, with words next to the bigger board */
 #demo{display:flex;align-items:center;justify-content:center;gap:6px;width:44px;height:44px;border-radius:22px;background:#33476f;color:#fff;font-size:15px;font-weight:600}
 #demo svg{width:20px;height:20px;fill:currentColor;stroke:none}#demo[data-on="1"] .go,#demo[data-on="0"] .no{display:none}#demo span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @media(hover:hover){#demo:hover{background:#40578a}}
-#pl0{--t:var(--c0)}#pl1{--t:var(--c1)}
+#pl0{--t:var(--red)}#pl1{--t:var(--blue)}
 @media(max-width:359px){#app[data-view=home][data-page=front] h1{font-size:20px}.link{padding:0 7px;font-size:14px}#app[data-view=home][data-page=front] .links{gap:0;margin-right:-7px}}
 @media(max-width:380px),(min-width:560px) and (max-width:759px){.way{gap:14px;padding-inline:14px 12px}.way .ic{width:30px;height:30px}#front #resume{padding-inline:14px}}
 @media(max-width:559px) and (min-height:700px){#app[data-view=home][data-page=front] #hero{display:block}}
@@ -444,15 +440,6 @@ dialog>*+*{margin-top:14px}dialog h2{font-size:20px}dialog h3{font-size:16px}dia
 }
 /* a small board has no room for the words between the two sides of the row */
 @media(min-width:560px) and (max-width:759px){#demo{width:44px}#demo span{position:absolute;width:1px;height:1px;clip-path:inset(50%)}}
-/* choosing a color */
-.hues{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:0 0 6px}
-.hues button{display:grid;justify-items:center;gap:6px;min-height:64px;padding:6px 0;border-radius:8px;font-size:14px;line-height:1.2}
-.hues i{width:40px;height:40px;border-radius:50%;background:var(--k)}
-.hues button[aria-pressed=true]{font-weight:600}.hues button[aria-pressed=true] i{box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--ink)}
-.hues button[aria-disabled=true]{opacity:.32;cursor:not-allowed}
-#hueS{margin:0 0 6px;min-height:21px;font-size:14px;line-height:1.5;color:var(--soft)}#pick h3{margin:0 0 8px;font-size:16px}#pick #hueBox{margin-bottom:12px}
-@media(max-width:359px){.chg{padding-inline:4px}}
-@media(max-width:419px){.hues{grid-template-columns:repeat(3,minmax(0,1fr))}}
 /* keys and buttons go down under your finger */
 .pad button{box-shadow:inset 0 -4px 0 #0000003d}
 .pad button[aria-disabled=true]{box-shadow:none}
@@ -468,7 +455,7 @@ dialog>*+*{margin-top:14px}dialog h2{font-size:20px}dialog h3{font-size:16px}dia
 <main id="app" data-view="home" data-mode="duel">
   <section class="side a" aria-label="Red player">
     <div class="who"><label for="name0" id="lab0">Red player</label><input id="name0" maxlength="14" autocomplete="off" placeholder="Type a name"><div class="tn"><span class="bud" id="bud0" aria-hidden="true"></span><p class="nm" id="nm0"></p></div></div>
-    <button class="chg" id="chg0">Avatar &amp; color</button>
+    <button class="chg" id="chg0">Change avatar</button>
     <p class="score"><b class="num" id="sc0">0</b><span id="un0">points</span></p>
     <p class="tag">Your turn</p>
     <div class="mini" id="mini0" hidden></div>
@@ -476,7 +463,7 @@ dialog>*+*{margin-top:14px}dialog h2{font-size:20px}dialog h3{font-size:16px}dia
   </section>
   <section class="side b" aria-label="Blue player">
     <div class="who"><label for="name1" id="lab1">Blue player</label><input id="name1" maxlength="14" autocomplete="off" placeholder="Type a name"><div class="tn"><span class="bud" id="bud1" aria-hidden="true"></span><p class="nm" id="nm1"></p></div></div>
-    <button class="chg" id="chg1">Avatar &amp; color</button>
+    <button class="chg" id="chg1">Change avatar</button>
     <p class="score"><b class="num" id="sc1">0</b><span id="un1">points</span></p>
     <p class="tag">Your turn</p>
     <div class="mini" id="mini1" hidden></div>
@@ -531,7 +518,7 @@ dialog>*+*{margin-top:14px}dialog h2{font-size:20px}dialog h3{font-size:16px}dia
 <div id="cut" aria-hidden="true" hidden></div>
 <div id="win" role="dialog" aria-modal="true" aria-labelledby="winT" aria-describedby="winS" hidden><div class="wd"><i></i></div><div class="wa"><svg id="winArt" viewBox="0 0 1000 740" aria-hidden="true"></svg><h2 class="wp" id="winT"><b id="winN"></b><span class="sr" id="winW"></span></h2></div><p id="winS"></p><div class="wr"><button class="btn" id="winAgain">Rematch</button><button class="btn alt" id="winShut">See the board</button></div><div class="fl"></div></div>
 <div id="shade" hidden></div>
-<dialog aria-modal="true" id="pick" aria-labelledby="pickT"><div class="dh"><h2 id="pickT"></h2><button class="btn alt small icon" data-shut aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div><div id="hueBox"><h3 id="hueT">Color</h3><div class="hues" id="hues" role="group" aria-labelledby="hueT"></div><p id="hueS"></p><h3>Avatar</h3></div><div class="cast" id="cast"></div></dialog>
+<dialog aria-modal="true" id="pick" aria-labelledby="pickT"><div class="dh"><h2 id="pickT"></h2><button class="btn alt small icon" data-shut aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div><div class="cast" id="cast"></div></dialog>
 <dialog aria-modal="true" id="set" aria-labelledby="setT"><div class="dh"><h2 id="setT">Settings</h2><button class="btn alt small icon" data-shut aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
   <button class="sw" id="sndBtn" role="switch"><span>Sound</span><i></i></button><button class="sw" id="fxBtn" role="switch"><span>Animations</span><i></i></button><button class="sw" id="cutBtn" role="switch"><span>Cut-ins<small>When a game starts and on every bonus</small></span><i></i></button><button class="sw" id="helpBtn2"><span>How to play</span><svg style="transform:scaleX(-1)" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 5.500L8 12l6.500 6.500" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></dialog>
 <dialog aria-modal="true" id="help" aria-labelledby="helpT"><div class="dh"><h2 id="helpT">How to play</h2><button class="btn alt small icon" data-shut aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
@@ -589,7 +576,7 @@ const full=()=>(pref.fx??(lessMotion.matches?'calm':'full'))==='full';
 const an=(el,k,o={},calm=null)=>{const f=full()?k:calm;if(!f||!el)return;return el.animate(f,full()?{duration:240,easing:'ease-out',...o}:{duration:200,easing:'ease-out'})};
 const after=(ms,f)=>full()&&ms?setTimeout(f,ms):f();
 const LAND=[{transform:'scale(1.9)',opacity:0},{transform:'scale(.86)',opacity:1,offset:.45},{transform:'scale(1.08)',opacity:1,offset:.72},{transform:'none',opacity:1}],POP=(k=1.15)=>[{transform:'none',zIndex:3},{transform:`scale(${k})`,zIndex:3,offset:.35},{transform:'none',zIndex:3}];
-const FADE=[{opacity:0},{opacity:1}];
+const FADE=[{opacity:0},{opacity:1}],TINT=['#efc9c4','#c3d3ec'];
 const shake=(px,el)=>an(el,[0,-1,.8,-.5,.3,0].map(k=>({transform:`translateX(${k*px}px)`})),{duration:300,easing:'linear'});
 const rise=el=>[...el.children].filter(c=>!c.hidden).forEach((c,k)=>an(c,[{transform:'translateY(16px)',opacity:0},{transform:'none',opacity:1}],{duration:240,delay:Math.min(k,7)*26,fill:'backwards',easing:'cubic-bezier(.2,.8,.3,1)'},FADE));
 
@@ -792,7 +779,7 @@ addEventListener('keydown',e=>{
 },true);
 
 /* ---------- the front page ----------
-   The board plays a made-up game by itself, in the colors and avatars you chose.
+   The board plays a made-up game by itself, with the avatars you chose.
    It runs when animations are on. The button next to it plays and pauses it either way. */
 const DEMO={val:'093004710046507932071239400400003620730026184060081357104000890689000273000608541',sol:'293864715846517932571239468418753629735926184962481357154372896689145273327698541',
   own:'.1...10...1...0..0..00............1.....01....1..1.1.10.0...11..0....0.0........0',moves:[45,30,55,25,68,73,58,74,3,48,57,38,9,26,59,47,18,13,72,39,29,4,0,62,31,66,8,35,76,67,28]};
@@ -827,7 +814,7 @@ const demoTick=()=>{
   demoT=setTimeout(demoTick,wait);
 };
 const heroIn=()=>{
-  paint(pref.col);demoReset();
+  demoReset();
   [0,1].forEach(p=>$('pl'+p).innerHTML=avatar(pref.ch[p])+`<b>${p?'Rival':'You'}</b><i></i>`);
   demoDraw();demoBtn();clearTimeout(demoT);demoT=setTimeout(demoTick,1200);
   if(booted)rise($('home'));
@@ -852,18 +839,6 @@ const botPick=(v,sol,lv)=>{
   return[i,fits[0]??wrong[0]??sol[i]];
 };
 
-/* ---------- the colors ----------
-   Each side has one of six. Two sides never get colors that look alike, also not to color-blind eyes: PAIR holds
-   what goes with each color, the clearest first. Online the host keeps theirs and the guest gives way. */
-const HUE=[['Red','#efc9c4'],['Blue','#c3d3ec'],['Green','#c2dfc8'],['Purple','#dccfed'],['Orange','#edd2bf'],['Pink','#edcdda']],PAIR=[[1,3],[0,2,4,5],[3,1,5],[0,2,4],[1,3],[1,2]];
-const okHue=k=>Number.isInteger(k)&&!!HUE[k],pairUp=(a,b)=>PAIR[a].includes(b)?b:PAIR[a][0],okPair=c=>Array.isArray(c)&&okHue(c[0])&&PAIR[c[0]].includes(c[1]);
-if(!okPair(pref.col))pref.col=[0,1];
-let col=[0,1];
-const hueName=p=>HUE[col[p]][0],paint=c=>{col=okPair(c)?[...c]:[0,1];col.forEach((k,p)=>{document.documentElement.dataset['c'+p]=HUE[k][0].toLowerCase();document.querySelector(p?'.side.b':'.side.a').setAttribute('aria-label',hueName(p)+' player')})};
-const raceCol=host=>{const m=pref.col[0],o=net.oppCol;return host?[m,pairUp(m,o)]:[o,pairUp(o,m)]};
-const lobbyCol=()=>{const m=pref.col[0];return page==='duel'?pref.col:page==='race'&&net?.opp?raceCol(net.role==='host'):page==='race'&&inRoom()&&net?.role!=='host'?[PAIR[m][0],m]:[m,PAIR[m][0]]};
-// the color this one has to stand out from, if somebody chose it
-const facing=p=>page==='duel'?col[1-p]:page==='race'&&net?.opp&&net.role!=='host'?col[0]:-1;
 /* ---------- picking an avatar ---------- */
 // There used to be 16. Choices saved back then move to the new numbers, once.
 if(pref.cast!==8){
@@ -880,20 +855,8 @@ let pickP=0; // whose avatar the window is choosing
 // Red's pick is also what you are online. The computer has its own, so it never changes Blue's.
 const isBot=p=>!!p&&page==='bot',ownCh=p=>isBot(p)?pref.rv:pref.ch[page==='race'?0:p];
 $('cast').innerHTML=CAST.map((c,k)=>`<button>${avatar(k)}${c.name}</button>`).join('');
-$('hues').innerHTML=HUE.map(([n])=>`<button style="--k:var(--${n.toLowerCase()})"><i></i>${n}</button>`).join('');
-const drawHues=()=>{
-  const p=pickP,o=facing(p),bot=isBot(p),me=page!=='duel'&&!bot;$('hueBox').hidden=bot;
-  $('pickT').textContent=me?'Your avatar and color':bot?'Computer’s avatar':`${typed(p)}’s avatar and color`;
-  $('hueS').textContent=o>=0?`Faded colors are too close to ${page==='duel'?'the other player':net.opp}’s.`:page==='bot'?'The computer takes a color that stands out from yours.':'If your colors look alike, the host keeps theirs.';
-  [...$('hues').children].forEach((b,k)=>{b.setAttribute('aria-pressed',k===col[p]);b.setAttribute('aria-disabled',o>=0&&!PAIR[o].includes(k))});
-};
-[...$('hues').children].forEach((b,k)=>b.addEventListener('click',()=>{
-  const p=pickP;if(b.getAttribute('aria-disabled')==='true')return;
-  if(page==='duel')pref.col[p]=k;else{pref.col[0]=k;pref.col[1]=pairUp(k,pref.col[1])}
-  store.set('pref',pref);drawLobby();drawHues();tone(p?300:240,.16,{to:p?720:600,v:.25});if(inRoom())publish()}));
-
 const openPick=p=>{
-  pickP=p;$('cast').dataset.p=p;drawHues();
+  pickP=p;$('cast').dataset.p=p;$('pickT').textContent=page==='race'||page==='bot'&&!p?'Choose your avatar':`${isBot(p)?'Computer':typed(p)}’s avatar`;
   [...$('cast').children].forEach((b,k)=>b.setAttribute('aria-pressed',k===ownCh(p)));openDlg('pick');
 };
 [...$('cast').children].forEach((b,k)=>b.addEventListener('click',()=>{
@@ -905,9 +868,13 @@ for(const p of[0,1]){
 
 /* ---------- game state ---------- */
 const LV=[['Quick',56],['Easy',42],['Medium',34],['Hard',28]],CK=[[0,'No limit'],[60,'60 s'],[30,'30 s'],[15,'15 s']];
-const LOCK=5000;
+const LOCK=5000,COLOUR=['Red','Blue'];
 if(!LV[pref.lv])pref.lv=1;if(!okBot(pref.bot))pref.bot=0;if(!okCh(pref.rv))pref.rv=7;if(!CK.some(c=>c[0]===pref.clock))pref.clock=0;
 let page='front',S=null,sel=40,noteOn=false,net=null,room=null,roomSay='Connecting…',flashMsg='';
+
+// Players could once pick a color. What was saved then goes back to red and blue.
+{const d=store.get('duel',null);if(d?.col&&Array.isArray(d.names)){d.names=d.names.map((n,p)=>d.bot==null&&['Red','Blue','Green','Purple','Orange','Pink'].includes(n)?COLOUR[p]:n);delete d.col;store.set('duel',d)}
+if(pref.col){delete pref.col;store.set('pref',pref)}}
 
 /* ---------- board ---------- */
 const cells=[...Array(81)].map((_,i)=>{
@@ -1029,7 +996,7 @@ const landHit=(i,d,p)=>{
 };
 /* then the points go to the score, and a finished line lights up once, outward from the last number */
 const payOut=(i,p,lines,total,plus)=>{
-  const[r,c]=rcb[i],lit=[{backgroundColor:HUE[col[p]][1],color:'#15171a',offset:0}];
+  const[r,c]=rcb[i],lit=[{backgroundColor:TINT[p],color:'#15171a',offset:0}];
   if(plus){popScore(p,'+'+plus);an($('sc'+p),POP(1.12+plus*.05),{duration:360,delay:60});if(lines.length)an($('edge'),[{transform:'scaleY(2.4)'},{transform:'none'}],{duration:420})}
   rollScore(p,total,120);if(!lines.length)return;
   snd.line(lines.length);buzz(25);
@@ -1100,15 +1067,15 @@ const finish=(win,title,sub)=>{
 const swap=f=>{f();an($('play'),FADE,{},FADE)};
 const view=v=>{app.dataset.view=v;$('home').hidden=v!=='home';$('play').hidden=v!=='play'};
 const dealIn=()=>cells.map((b,i)=>an(b,[{transform:'scale(.4)',opacity:0},{transform:'scale(1.06)',opacity:1,offset:.7},{transform:'none',opacity:1}],{duration:260,delay:(rcb[i][0]+rcb[i][1])*18,fill:'backwards'}));
-const open=()=>{shutWin();paint(S.col);view('play');document.querySelector('.b .tag').textContent=solo()?'Thinking…':'Your turn';$('clock').textContent='';$('menuT').innerHTML=S.mode==='race'?'End<span> game</span>':'Home';$('menu').setAttribute('aria-label',S.mode==='race'?'End game':'Home');shutDlg();tray(false);delete app.dataset.room;app.dataset.mode=S.mode;S.streak=[0,0];rolling[0]=rolling[1]=0;sel=S.val.findIndex(q=>!q);if(sel<0)sel=40;noteOn=false;for(const p of[0,1]){dress(p,p&&solo()?S.rv:S.mode==='duel'?pref.ch[p]:p===S.me?pref.ch[0]:net.oppCh);}veil.hidden=S.mode==='duel';if(!veil.hidden)veil.innerHTML='';render()};
+const open=()=>{shutWin();view('play');document.querySelector('.b .tag').textContent=solo()?'Thinking…':'Your turn';$('clock').textContent='';$('menuT').innerHTML=S.mode==='race'?'End<span> game</span>':'Home';$('menu').setAttribute('aria-label',S.mode==='race'?'End game':'Home');shutDlg();tray(false);delete app.dataset.room;app.dataset.mode=S.mode;S.streak=[0,0];rolling[0]=rolling[1]=0;sel=S.val.findIndex(q=>!q);if(sel<0)sel=40;noteOn=false;for(const p of[0,1]){dress(p,p&&solo()?S.rv:S.mode==='duel'?pref.ch[p]:p===S.me?pref.ch[0]:net.oppCh);}veil.hidden=S.mode==='duel';if(!veil.hidden)veil.innerHTML='';render()};
 
 /* ---------- same-screen duel ---------- */
-const typed=p=>$('name'+p).value.trim().slice(0,14)||hueName(p);
+const typed=p=>$('name'+p).value.trim().slice(0,14)||COLOUR[p];
 // With a bot (0 easy to 2 hard) the computer is Blue, shown as avatar rv.
 const startDuel=(first=0,wins=[0,0],bot=null,rv=pref.rv)=>{
   const g=generate(LV[pref.lv][1]),vs=okBot(bot),limit=pref.clock;
   swap(()=>{
-    S={mode:'duel',lv:pref.lv,...g,val:g.puz.slice(),own:Array(81).fill(-1),notes:Array(81).fill(0),turn:first,first,score:[0,0],limit,left:limit*1000,names:vs?[$('name0').value.trim().slice(0,14)||'You',CAST[rv].name]:[typed(0),typed(1)],wins,over:null,miss:[0,0],last:null,col:[...col],...vs&&{bot,rv,think:null}};
+    S={mode:'duel',lv:pref.lv,...g,val:g.puz.slice(),own:Array(81).fill(-1),notes:Array(81).fill(0),turn:first,first,score:[0,0],limit,left:limit*1000,names:vs?[$('name0').value.trim().slice(0,14)||'You',CAST[rv].name]:[typed(0),typed(1)],wins,over:null,miss:[0,0],last:null,...vs&&{bot,rv,think:null}};
     open();say(`${solo()&&!first?'You go':S.names[first]+' goes'} first.${botTurn()?'':' Pick an empty cell, then a number.'}`);saveDuel();cells[sel].focus({preventScroll:true});
     // the numbers come in when the cut-in goes
     const game=S,deal=dealIn().filter(Boolean);if(versus(()=>{deal.forEach(a=>a.play());if(S===game)turnFx(game.turn)}))deal.forEach(a=>a.pause());
@@ -1203,12 +1170,12 @@ const peerId=()=>room?.peers().find(p=>p.sameTab)?.peer;
 const cleanName=n=>(typeof n==='string'?n.replace(/[\u0000-\u001f\u200b-\u200f\u202a-\u202e]/g,'').trim().slice(0,14):'')||'Player';
 const cleanCh=k=>okCh(k)?k:4;
 const readG=p=>{const g=p?.presence?.g;return g&&typeof g==='object'&&typeof g.id==='string'?g:null};
-const publish=()=>{room?.presence({g:net?{n:net.name,ch:pref.ch[0],cl:pref.col[0],code:room.code,role:net.role,id:net.id,vs:net.vs,st:net.st,lv:net.lv,round:net.round,puzzle:net.puzzle,mask:net.mask,ms:net.ms,again:net.again,rx:net.rx??null,quit:net.quit??null}:null})?.catch(()=>{})};
+const publish=()=>{room?.presence({g:net?{n:net.name,ch:pref.ch[0],code:room.code,role:net.role,id:net.id,vs:net.vs,st:net.st,lv:net.lv,round:net.round,puzzle:net.puzzle,mask:net.mask,ms:net.ms,again:net.again,rx:net.rx??null,quit:net.quit??null}:null})?.catch(()=>{})};
 const blank=()=>'0'.repeat(81);
-const myName=host=>$('name0').value.trim()?typed(0):host?'Player 1':'Player 2';
+const myName=host=>typed(0)===COLOUR[0]?(host?'Player 1':'Player 2'):typed(0);
 /* net is my seat. st: room (host) and ask (guest) mean waiting in the room; then play, done, lost or void.
    vs is the other player, again the round I would like next, left that they have gone. */
-const enlist=(role,id,vs,lv)=>{seek=false;flashMsg='';net={role,id,vs,lv,name:myName(role==='host'),opp:'',oppCh:4,oppCol:0,st:role==='host'?'room':'ask',round:0,puzzle:null,mask:blank(),ms:0,again:0,wins:[0,0],live:false,canGo:false,left:false,gone:0,doneAt:0,dealt:0,beat:0};publish();sync()};
+const enlist=(role,id,vs,lv)=>{seek=false;flashMsg='';net={role,id,vs,lv,name:myName(role==='host'),opp:'',oppCh:4,st:role==='host'?'room':'ask',round:0,puzzle:null,mask:blank(),ms:0,again:0,wins:[0,0],live:false,canGo:false,left:false,gone:0,doneAt:0,dealt:0,beat:0};publish();sync()};
 const dropNet=msg=>{net=null;seek=false;if(room){publish();room.leave();try{sessionStorage.removeItem('sd.host')}catch{}}flashMsg=msg||'';if(S?.mode==='race'){S=null;goHome()}drawLobby()};
 const deal=()=>{net.round++;net.puzzle=generate(LV[net.lv][1]).puz.join('');net.st='play';net.mask=blank();net.ms=0;net.live=false;net.dealt=now();publish()};
 const undeal=()=>{if(net.st==='play'&&!net.live){net.round--;net.st='room';net.again=0;publish()}};
@@ -1220,7 +1187,7 @@ const toRoom=()=>{
 };
 const startRace=()=>{
   const puz=[...net.puzzle].map(Number),{sol}=solve(puz,1),host=net.role==='host';flashMsg='';net.live=true;net.doneAt=0;
-  S={mode:'race',col:raceCol(host),lv:net.lv,puz,sol,val:puz.slice(),own:puz.map(q=>q?-1:host?0:1),notes:Array(81).fill(0),me:host?0:1,names:host?[net.name,net.opp]:[net.opp,net.name],wins:net.wins,oppMask:blank(),startAt:now()+3000,lock:0,over:null,turn:-1,streak:[0,0]};
+  S={mode:'race',lv:net.lv,puz,sol,val:puz.slice(),own:puz.map(q=>q?-1:host?0:1),notes:Array(81).fill(0),me:host?0:1,names:host?[net.name,net.opp]:[net.opp,net.name],wins:net.wins,oppMask:blank(),startAt:now()+3000,lock:0,over:null,turn:-1,streak:[0,0]};
   swap(()=>{open();say('')});versus();
 };
 const raceEnter=d=>{
@@ -1265,7 +1232,7 @@ const sync=()=>{
   // An empty seat goes to the first player who asks for it.
   if(host&&!net.vs){
     const p=ps.filter(p=>{const g=readG(p);return !p.sameTab&&g?.role==='guest'&&g.st==='ask'&&g.id===net.id&&g.vs===me}).sort((a,b)=>a.peer<b.peer?-1:1)[0];
-    if(p){const g=readG(p);net.vs=p.peer;net.opp=cleanName(g.n);net.oppCh=cleanCh(g.ch);net.oppCol=okHue(g.cl)?g.cl:0;net.wins=[0,0];net.canGo=true;flashMsg='';publish()}
+    if(p){const g=readG(p);net.vs=p.peer;net.opp=cleanName(g.n);net.oppCh=cleanCh(g.ch);net.wins=[0,0];net.canGo=true;flashMsg='';publish()}
     return drawLobby();
   }
   let o=ps.find(p=>p.peer===net.vs);const raw=readG(o);
@@ -1290,7 +1257,7 @@ const sync=()=>{
     return drawLobby();
   }
   if(net.gone&&racing)say(`${net.opp} is back.`);
-  net.gone=0;net.left=false;net.opp=cleanName(g.n);net.oppCh=cleanCh(g.ch);net.oppCol=okHue(g.cl)?g.cl:0;hearRx(g,host?1:0);
+  net.gone=0;net.left=false;net.opp=cleanName(g.n);net.oppCh=cleanCh(g.ch);hearRx(g,host?1:0);
   if(!racing){
     if(host){
       if(net.st==='play'&&!net.live){
@@ -1331,13 +1298,13 @@ const sync=()=>{
   }
 };
 // Decides everything the menu shows. The screens are front, duel and race; being in a room turns race into room.
-// In a room the host sits on the first side on both screens.
+// In a room the host sits on the red side on both screens.
 const show=(id,v)=>{$(id).hidden=!v};
 const drawLobby=()=>{
   if(S)return;
   const on=page==='race',bot=page==='bot',local=!on&&page!=='front',inside=on&&inRoom(),at=inside?'room':page,host=net?.role==='host',guest=inside&&!host,me=guest?1:0,two=inside&&!!net?.opp&&(host?!!net.vs:true),web=!!room?.web,who=net?.opp;
   const played=inside&&net&&net.wins[0]+net.wins[1]>0;
-  app.dataset.page=at;app.dataset.mode=on?'race':'duel';if(page!=='front')paint(lobbyCol());if($('pick').open)drawHues();if($('chg1').textContent!==(bot?'Change avatar':'Avatar & color'))$('chg1').textContent=bot?'Change avatar':'Avatar & color';
+  app.dataset.page=at;app.dataset.mode=on?'race':'duel';
   if(inside)app.dataset.room=played?'wins':'';else delete app.dataset.room;
   document.querySelector('#home h1').hidden=at!=='front';show('back',at!=='front');show('pageT',at!=='front');show('front',at==='front');
   show('doors',at==='race');show('inRoom',inside&&!two);show('lvBox',local||host||two);show('ckBox',local);show('botBox',bot);show('rxRoom',two&&!net.gone);
@@ -1352,7 +1319,7 @@ const drawLobby=()=>{
   for(const p of[0,1]){
     const mine=p===me,side=figOf(p).closest('.side');
     $('mini'+p).hidden=true;side.toggleAttribute('data-mine',on&&mine);side.toggleAttribute('data-empty',on&&!mine&&!two);
-    $('lab'+p).textContent=bot?(p?'Computer':'Your name'):!on?hueName(p)+' player':inside?(p?'Guest':'Host'):p?'Your friend joins here':'Your name';
+    $('lab'+p).textContent=bot?(p?'Computer':'Your name'):!on?COLOUR[p]+' player':inside?(p?'Guest':'Host'):p?'Your friend joins here':'Your name';
     $('nm'+p).textContent=bot&&p?CAST[pref.rv].name:!inside?'':mine?`${net?.name||myName(false)} (you)`:two?who:host?'Waiting…':'…';
     if(played){$('sc'+p).textContent=net.wins[p];$('un'+p).textContent=net.wins[p]===1?'win':'wins'}
     dress(p,!on||mine?ownCh(p*!on):two?net.oppCh:-1);
