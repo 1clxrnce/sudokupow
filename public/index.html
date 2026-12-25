@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Sudoturf</title>
-<meta name="claude:search" content="Sudoturf, a 1v1 Sudoku game for two people, or for one against the computer. Players take turns on a shared board, claim cells in red or blue and score bonuses for finishing rows, columns and boxes. Online, two people race to solve the same puzzle first and can send quick emoji reactions. Deep navy with a white board, muted red and blue, and simple flat avatars, light and dark. Also called Sudoku versus, Sudoku battle or multiplayer Sudoku.">
+<meta name="claude:search" content="Sudoturf, a 1v1 Sudoku game for two people, or for one against the computer. Players take turns on a shared board, claim cells in red or blue, and take over the other player's cells by finishing rows, columns and boxes. Online, two people race to solve the same puzzle first and can send quick emoji reactions. Deep navy with a white board, muted red and blue, and simple flat avatars, light and dark. Also called Sudoku versus, Sudoku battle or multiplayer Sudoku.">
 <meta name="description" content="Sudoku for two. Take turns on one board, play against the computer, or race a friend online.">
 <meta property="og:title" content="Sudoturf">
 <meta property="og:description" content="Sudoku for two. Take turns on one board, play against the computer, or race a friend online.">
@@ -351,8 +351,8 @@ dialog>*+*{margin-top:14px}dialog h2{font-size:20px}dialog h3{font-size:16px}dia
 #cut{position:fixed;inset:0;z-index:50;overflow:hidden;contain:strict;pointer-events:none;--i:#0a0b10;--w:max(106vw,min(640px + 95vw,318vh));--sx:0px}
 #cut.vs{--sx:16.5vw;pointer-events:auto}
 .dim,.fl{position:absolute;inset:0;background:#0a1122}#cut:not(.vs) .dim{opacity:.42}.fl{background:#fff;opacity:0;pointer-events:none}
-.cw{position:absolute;left:50%;top:var(--y,50%);width:min(var(--w)*var(--z,1),248vw);aspect-ratio:40/7;transform:translate(-50%,-50%) rotate(-6deg);--t:var(--red);--h:#e3aca5}
-.cw[data-p="1"]{--t:var(--blue);--h:#a9bfe0}
+.cw{position:absolute;left:50%;top:var(--y,50%);width:min(var(--w)*var(--z,1),248vw);aspect-ratio:40/7;transform:translate(-50%,-50%) rotate(-6deg);--t:var(--red);--f:var(--blue);--h:#e3aca5}
+.cw[data-p="1"]{--t:var(--blue);--f:var(--red);--h:#a9bfe0}.fo{--t:var(--f)}.fh{transform-origin:1344px 214px}
 .vs .cw{width:var(--w)}
 .vs .cw[data-p="0"]{transform:translate(-50%,calc(-50% - var(--w)*.066)) rotate(-6deg) translateX(calc(var(--sx)*-1))}
 .vs .cw[data-p="1"]{transform:translate(-50%,calc(-50% + var(--w)*.066)) rotate(-6deg) translateX(var(--sx))}
@@ -448,6 +448,13 @@ dialog>*+*{margin-top:14px}dialog h2{font-size:20px}dialog h3{font-size:16px}dia
 #app[data-note] .pad button:active:not([aria-disabled=true]){background:color-mix(in srgb,var(--me) 45%,transparent)}
 .btn:active:not(:disabled),.chg:active,.link:active,#demo:active,.seg button:active{translate:0 2px}
 #app[data-view=play] .bar .btn:active:not(:disabled){background:#ffffff33}#app[data-view=play] #notes[aria-pressed=true]:active{background:#c8d3e6}
+/* how a takeover works, in How to play: a row before and after */
+.how{display:grid;gap:6px;margin:4px 0 14px}.how p{margin:6px 0 0;font-size:15px;color:var(--soft)}
+.how div{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:2px;max-width:360px}
+.how i{aspect-ratio:1;display:grid;place-items:center;border-radius:3px;font-style:normal;font-weight:600;color:#fff;background:var(--red)}
+.how i.hb{background:var(--blue)}.how i.he{background:none;box-shadow:inset 0 0 0 2px var(--soft)}
+.rules li{grid-template-columns:5.4em 1fr}
+.rules{margin-bottom:12px!important}.rules b{padding-right:.4em}
 /* Blue's looks the other way, so the two face each other */
 .av{border-radius:50%}.side.b .av,#pl1 .av,.cast[data-p="1"] .av{scale:-1 1}
 [data-fx=calm] :is(*,*::before,*::after){animation:none!important;transition:none!important}
@@ -458,7 +465,7 @@ dialog>*+*{margin-top:14px}dialog h2{font-size:20px}dialog h3{font-size:16px}dia
   <section class="side a" aria-label="Red player">
     <div class="who"><label for="name0" id="lab0">Red player</label><input id="name0" maxlength="14" autocomplete="off" placeholder="Type a name"><div class="tn"><span class="bud" id="bud0" aria-hidden="true"></span><p class="nm" id="nm0"></p></div></div>
     <button class="chg" id="chg0">Change avatar</button>
-    <p class="score"><b class="num" id="sc0">0</b><span id="un0">points</span></p>
+    <p class="score"><b class="num" id="sc0">0</b><span id="un0">cells</span></p>
     <p class="tag">Your turn</p>
     <div class="mini" id="mini0" hidden></div>
     <div class="fig" id="fig0" aria-hidden="true"></div>
@@ -466,7 +473,7 @@ dialog>*+*{margin-top:14px}dialog h2{font-size:20px}dialog h3{font-size:16px}dia
   <section class="side b" aria-label="Blue player">
     <div class="who"><label for="name1" id="lab1">Blue player</label><input id="name1" maxlength="14" autocomplete="off" placeholder="Type a name"><div class="tn"><span class="bud" id="bud1" aria-hidden="true"></span><p class="nm" id="nm1"></p></div></div>
     <button class="chg" id="chg1">Change avatar</button>
-    <p class="score"><b class="num" id="sc1">0</b><span id="un1">points</span></p>
+    <p class="score"><b class="num" id="sc1">0</b><span id="un1">cells</span></p>
     <p class="tag">Your turn</p>
     <div class="mini" id="mini1" hidden></div>
     <div class="fig" id="fig1" aria-hidden="true"></div>
@@ -476,7 +483,7 @@ dialog>*+*{margin-top:14px}dialog h2{font-size:20px}dialog h3{font-size:16px}dia
     <div id="home">
       <div class="top"><button class="btn alt small" id="back" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 5.500L8 12l6.500 6.500" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="backT">Back</span></button><h1>Sudoturf</h1><h2 id="pageT" tabindex="-1" hidden></h2><div class="links"><button class="link" id="helpBtn">How to play</button><button class="link" id="setBtn">Settings</button></div><button class="btn alt small icon" id="gear" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.19 10.24L22.09 10.48L22.09 13.52L19.19 13.76L18.33 15.84L20.21 18.05L18.05 20.21L15.84 18.33L13.76 19.19L13.52 22.09L10.48 22.09L10.24 19.19L8.16 18.33L5.95 20.21L3.79 18.05L5.67 15.84L4.81 13.76L1.91 13.52L1.91 10.48L4.81 10.24L5.67 8.16L3.79 5.95L5.95 3.79L8.16 5.67L10.24 4.81L10.48 1.91L13.52 1.91L13.76 4.81L15.84 5.67L18.05 3.79L20.21 5.95L18.33 8.16Z M15.200 12a3.200 3.200 0 1 0 -6.400 0a3.200 3.200 0 1 0 6.400 0Z" fill="currentColor" fill-rule="evenodd" stroke="currentColor" stroke-width="1" stroke-linejoin="round"/></svg></button></div>
       <p id="netSay" role="status"></p>
-      <p id="lead"><b>Sudoku for two.</b> Every number you place claims its cell for your color.</p>
+      <p id="lead"><b>Sudoku for two.</b> Fill a cell to claim it. Finish a row, column or box to take it over.</p>
 
       <div id="hero"><div id="match"><div class="pl" id="pl1" aria-hidden="true"></div><svg id="mini" viewBox="0 0 900 900" aria-hidden="true"></svg><div class="pl" id="pl0" aria-hidden="true"></div><button id="demo"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="go" d="M8 5l11 7-11 7z"/><path class="no" d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg><span></span></button></div></div>
       <div id="front" class="box">
@@ -522,12 +529,14 @@ dialog>*+*{margin-top:14px}dialog h2{font-size:20px}dialog h3{font-size:16px}dia
 <div id="shade" hidden></div>
 <dialog aria-modal="true" id="pick" aria-labelledby="pickT"><div class="dh"><h2 id="pickT"></h2><button class="btn alt small icon" data-shut aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div><div class="cast" id="cast"></div></dialog>
 <dialog aria-modal="true" id="set" aria-labelledby="setT"><div class="dh"><h2 id="setT">Settings</h2><button class="btn alt small icon" data-shut aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
-  <button class="sw" id="sndBtn" role="switch"><span>Sound</span><i></i></button><button class="sw" id="fxBtn" role="switch"><span>Animations</span><i></i></button><button class="sw" id="cutBtn" role="switch"><span>Cut-ins<small>When a game starts and on every bonus</small></span><i></i></button><button class="sw" id="helpBtn2"><span>How to play</span><svg style="transform:scaleX(-1)" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 5.500L8 12l6.500 6.500" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></dialog>
+  <button class="sw" id="sndBtn" role="switch"><span>Sound</span><i></i></button><button class="sw" id="fxBtn" role="switch"><span>Animations</span><i></i></button><button class="sw" id="cutBtn" role="switch"><span>Cut-ins<small>When a game starts and when a line is finished</small></span><i></i></button><button class="sw" id="helpBtn2"><span>How to play</span><svg style="transform:scaleX(-1)" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 5.500L8 12l6.500 6.500" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></dialog>
 <dialog aria-modal="true" id="help" aria-labelledby="helpT"><div class="dh"><h2 id="helpT">How to play</h2><button class="btn alt small icon" data-shut aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
   <p>Fill the grid so every row, every column and every 3 by 3 box has the numbers 1 to 9, once each. Pick a cell, then a number.</p>
   <h3>Play solo and Same screen</h3>
-  <p>Take turns on one board, against the computer or a friend. The highest score wins. Tap End game to stop early, and whoever is ahead wins.</p>
-  <ul class="rules"><li><b>+1</b><span>for a right number. The cell turns your color.</span></li><li><b>+2</b><span>more for each row, column or box you finish. Cells that do this show their points, like +3.</span></li><li><b>−1</b><span>for a wrong number, or running out of time.</span></li></ul>
+  <p>Take turns on one board, against the computer or a friend. Whoever owns the most cells at the end wins. Tap End game to stop early, and whoever is ahead wins.</p>
+  <div class="how" role="img" aria-label="Example: a row has 5 blue cells, 3 red cells and one empty cell. Red fills the empty cell, and the whole row turns red."><p>One cell left in a row. Red’s turn:</p><div><i class="hb">4</i><i class="hb">3</i><i>8</i><i class="hb">9</i><i class="he"></i><i class="hb">7</i><i>1</i><i class="hb">6</i><i>5</i></div><p>Red plays 2 and takes over the row:</p><div><i>4</i><i>3</i><i>8</i><i>9</i><i>2</i><i>7</i><i>1</i><i>6</i><i>5</i></div></div>
+  <ul class="rules"><li><b>Claim</b><span>A right number turns the cell your color.</span></li><li><b>Take over</b><span>Fill the last empty cell of a row, column or box, and all the other player’s cells in it turn your color. You also get one extra turn.</span></li><li><b>Miss</b><span>A wrong number, or running out of time, only costs you the turn.</span></li></ul>
+  <p>A cell marked like +5 finishes something, and shows how many cells it gets you.</p></ul>
   <p>A white corner marks the last move, and a small cross shows where a wrong number was tried. In solo you can turn on Notes to pencil in small numbers. Notes cost nothing.</p>
   <h3>Play online</h3>
   <p>You both get the same puzzle on your own device. The first to fill it wins, and a wrong number locks your board for 5 seconds. Turn on Notes to pencil in small numbers. If you end the game early, your friend wins.</p></dialog>
@@ -595,9 +604,10 @@ const snd={
   pick(i,d){noise(.02,2600,.09);tone(d?note(1+d):note(3+(i%9))*1.5,d?.1:.06,{type:'sine',v:.16})},
   place(n){noise(.06,1400,.25);tone(150,.1,{type:'sine',v:.35,to:70});tone(note(4+Math.min(n,11)),.2,{v:.26,at:.015})},
   line(k){for(let i=0;i<3+k;i++)tone(note(5+i),.24,{v:.17,at:.08+i*.06})},
+  turnOver(n){for(let i=0;i<Math.min(n,9);i++){noise(.03,2200,.14,.1+i*.05);tone(note(2+i),.09,{v:.13,at:.1+i*.05})}},
   digit(){[8,10,12].forEach((n,i)=>tone(note(n),.3,{type:'sine',v:.2,at:.25+i*.07}))},
   wrong(){tone(180,.24,{v:.22,to:90});noise(.1,700,.2)},
-  slam(at=0){noise(.2,1700,.3,at,180);tone(120,.4,{type:'sine',v:.5,at,to:38})},
+  slam(at=0,v=1){noise(.2,1700,.3*v,at,180);tone(120,.4,{type:'sine',v:.5*v,at,to:38})},
   nope(){tone(210,.07,{type:'sine',v:.1});tone(170,.09,{type:'sine',v:.1,at:.07})},
   turn(p){tone(p?392:330,.1,{type:'sine',v:.2,at:.12});tone(p?523:440,.16,{type:'sine',v:.2,at:.2})},
   tick(){tone(1100,.04,{type:'sine',v:.09})},
@@ -633,20 +643,28 @@ const who=[-2,-2],okCh=k=>Number.isInteger(k)&&!!CAST[k];
 const dress=(p,k)=>{if(who[p]===k)return;who[p]=k;figOf(p).innerHTML=$('bud'+p).innerHTML=avatar(k)};
 
 /* ---------- cut-ins ----------
-   A torn strip with a close-up of a player's avatar: both players when a game starts, one for every bonus. A strip
+   A torn strip with a close-up of a player's avatar: both players when a game starts, one when a line is finished. A strip
    is drawn 2400 by 420 around its middle, and Blue's is Red's turned around. The close-up is the avatar itself, only
    larger.
    With animations on, a line slashes across and then everything lands on one beat, at the ms in HIT: the strip, the
-   letters, the flash, the shake and the sound. */
+   letters, the flash, the shake and the sound. When cells change hands there are two beats: the strip opens in the
+   other player's color, and then yours rips across it. */
 const TORN={under:'M-760 128L-569 126L-444 122L-243 108L-55 98L131 91L324 70L537 62L737 54L909 55L1007 42L1120 35L1350 18L1563 13L1692 11L1761 6L1903-5L2078-14L2209-17L2396-38L2508-42L2720-50L2865-50L2969-59L2949 472L2854 466L2679 468L2593 456L2394 451L2183 439L1968 425L1747 415L1615 409L1411 399L1225 388L1156 389L1029 384L803 367L588 356L471 351L300 344L79 337L-99 324L-245 312L-333 304L-558 296L-682 296L-760 292Z',
   paper:'M-760 149L-722 144L-709 143L-683 139L-665 141L-627 139L-614 139L-605 137L-579 131L-561 135L-552 135L-539 131L-501 126L-475 130L-449 126L-436 130L-423 129L-385 126L-359 137L-321 142L-295 140L-257 142L-248 138L-210 138L-201 139L-192 133L-154 134L-136 130L-118 128L-80 129L-71 118L-53 128L-44 130L-26 126L0 123L13 127L31 120L40 120L49 120L87 122L96 117L114 116L140 118L166 115L175 114L193 111L206 112L244 111L253 112L291 107L309 108L322 106L335 98L348 89L366 80L384 77L393 80L406 74L419 73L457 71L495 70L504 68L522 70L560 67L586 66L604 60L613 62L622 59L640 59L653 58L679 66L692 66L730 65L743 66L756 63L782 62L791 59L829 60L855 56L864 59L873 53L882 58L900 56L909 56L935 46L953 46L979 44L997 46L1023 39L1061 38L1087 37L1100 35L1138 34L1176 32L1214 28L1252 32L1261 29L1270 45L1296 45L1305 43L1314 49L1340 48L1353 47L1379 45L1405 43L1418 46L1427 45L1445 34L1471 29L1509 19L1547 25L1573 28L1611 25L1624 24L1662 18L1680 16L1698 15L1711 19L1724 18L1750 14L1776 14L1789 15L1798 9L1816 9L1825 10L1843 7L1856 11L1865 5L1903 14L1916 14L1934 20L1943 17L1952 22L1978 14L1991 19L2000 23L2026 20L2039 13L2048 2L2074-8L2112-6L2130-11L2143-1L2161 10L2187 11L2205 6L2223 11L2232 10L2250 11L2288 3L2326 1L2335 4L2344 3L2357-2L2366 2L2375-2L2393-4L2431-8L2457-10L2466-16L2492-21L2518-26L2544-24L2582-26L2620-32L2658-28L2676-30L2714-40L2723-41L2732-42L2750-50L2776-48L2789-50L2815-54L2828-54L2866-55L2875-56L2893-58L2919-58L2945-62L2958-60L2971-41L3009-40L3047-38L3085-39L3098-50L3111-38L3120-42L3129-39L3160-41L3160 463L3149 464L3136 466L3098 469L3085 458L3047 452L3009 452L2971 448L2962 446L2944 443L2918 448L2880 442L2871 443L2862 440L2849 439L2836 440L2818 440L2809 441L2771 437L2762 440L2749 441L2711 442L2693 442L2675 437L2657 437L2631 438L2618 438L2600 441L2591 437L2578 441L2540 436L2522 447L2513 436L2487 441L2469 439L2456 447L2430 445L2412 439L2394 437L2356 435L2318 432L2280 423L2267 422L2249 424L2236 424L2223 421L2197 422L2159 422L2146 421L2108 423L2070 425L2061 428L2023 421L2014 422L1988 420L1962 419L1936 416L1898 415L1889 408L1876 406L1858 400L1845 401L1807 399L1798 397L1789 397L1763 399L1750 397L1741 398L1728 396L1715 400L1706 397L1688 399L1670 396L1632 398L1619 395L1601 396L1583 393L1557 395L1544 392L1531 394L1493 382L1475 380L1437 380L1399 377L1381 376L1372 374L1359 372L1321 371L1303 372L1265 362L1239 362L1213 360L1187 354L1174 351L1148 352L1135 349L1126 348L1108 349L1090 352L1077 348L1059 350L1033 350L1020 350L1011 349L993 347L967 347L958 353L949 346L940 344L902 342L884 342L846 342L820 342L794 347L756 365L730 365L712 363L699 364L661 368L643 360L630 349L612 346L574 334L548 333L539 333L530 332L492 332L479 331L466 328L428 330L402 330L364 325L346 327L308 325L270 320L261 319L235 329L226 327L213 319L187 314L169 311L143 311L130 307L121 307L112 307L103 309L85 308L47 306L9 304L-9 315L-47 321L-73 320L-86 318L-95 323L-133 316L-159 313L-172 313L-181 316L-194 306L-207 310L-245 306L-283 305L-301 302L-339 302L-357 303L-375 302L-413 304L-422 302L-440 304L-458 302L-496 303L-505 303L-531 306L-569 300L-578 300L-591 298L-609 295L-622 294L-648 288L-686 287L-695 286L-721 283L-747 276L-760 272Z',
   band:'M-760 166L-509 149L-275 145L-20 134L222 117L515 102L720 92L1016 76L1173 64L1497 48L1758 41L1910 32L2071 28L2264 18L2498-2L2800-19L3065-30L3160-31L3160 443L3102 449L2941 436L2747 431L2460 426L2251 402L2052 395L1789 379L1567 377L1333 364L1145 346L842 336L623 323L401 317L238 306L47 293L-231 280L-560 270L-760 252Z',
   open:'M-760 181L-656 175L-491 166L-274 160L-84 149L60 144L175 134L284 131L386 124L531 112L612 109L747 102L878 102L1065 89L1265 78L1437 68L1633 57L1855 50L2067 41L2272 29L2341 24L2461 15L2541 9L2651 2L2839-6L2995-12L3158-20L3060 432L2953 425L2875 421L2663 417L2547 410L2438 407L2278 391L2179 388L2026 376L1958 372L1822 368L1632 363L1497 353L1368 346L1275 344L1205 340L1072 329L917 322L749 312L633 306L499 302L361 299L243 293L44 279L-147 265L-368 258L-527 251L-597 250L-760 237Z',
   face:'M-760-80L1394-40L1380 16L1376 71L1364 127L1364 182L1353 238L1345 293L1334 349L1327 404L1323 460L-760 500Z',
   pane:'M3160-80L1475-40L1481 16L1455 71L1462 127L1450 182L1440 238L1420 293L1427 349L1398 404L1401 460L3160 500Z'};
-const LETTER={'3':'M14 20L158 0L150 78L112 120L158 142L146 238L10 262L18 206L94 194L100 164L52 164L58 108L88 92L92 62L8 74Z',
+const LETTER={'0':'M44 20L130 0L160 26L142 214L104 246L26 262L0 236L18 48ZM76 74L62 200L90 192L102 68Z',
+  '1':'M18 50L92 2L122 0L94 256L32 262L50 92L12 104Z',
+  '2':'M16 30L140 0L160 24L152 110L84 188L150 178L142 238L4 262L10 196L92 104L96 66L62 72L58 98L6 106Z',
+  '3':'M14 20L158 0L150 78L112 120L158 142L146 238L10 262L18 206L94 194L100 164L52 164L58 108L88 92L92 62L8 74Z',
+  '4':'M70 10L130 0L72 142L104 137L112 70L166 62L146 254L90 262L97 194L2 208L8 152Z',
   '5':'M28 24L162 2L156 62L88 72L85 100L126 94L156 122L146 208L106 248L8 264L15 206L80 194L92 180L95 152L84 144L18 154Z',
+  '6':'M40 22L154 0L146 60L88 72L82 104L128 94L154 118L144 212L104 248L24 262L2 238L16 52ZM76 154L70 202L92 196L98 148Z',
   '7':'M8 24L164 0L154 74L86 262L24 254L84 78L4 88Z',
+  '8':'M38 22L140 0L162 22L154 100L132 124L152 146L142 216L104 248L22 262L0 238L10 164L34 136L20 114L26 44ZM84 62L80 98L100 94L104 58ZM70 160L64 204L90 198L96 156Z',
+  '9':'M50 18L136 0L160 24L146 208L104 246L8 262L14 202L74 190L80 156L32 166L8 144L18 48ZM74 70L68 114L90 110L96 66Z',
   '+':'M56 58L108 50L112 108L166 100L160 154L114 160L118 222L64 228L62 166L4 174L10 118L60 112Z',
   'V':'M0 14L58 6L76 150L112 0L170-8L104 256L52 262Z',
   'S':'M52 14L160 0L154 60L88 70L84 98L128 92L152 122L140 214L98 250L2 264L9 204L74 194L78 160L36 164L10 134L22 46Z'};
@@ -659,11 +677,13 @@ const DOTS=[[-740,620],[1500,3160]].map(([from,to])=>{let d='';for(let x=from,k=
 const RUSH='<g class="sp">'+[[-300,58,900,10],[500,112,700,5],[-700,176,1100,7],[900,236,800,12],[-100,300,900,5],[1300,342,900,9],[1500,84,800,7],[1900,188,1000,11],[2300,268,900,6]].map(([x,y,w,h])=>`<path d="M${x} ${y}h${w}l-40 ${h}h${-w}z"/>`).join('')+'</g>';
 const SCRAP=[[860,60,-150,-190,'M0 0l46-16 14 30-38 22z'],[1010,40,-40,-240,'M0 0l30 8-6 34-34-10z'],[1330,40,90,-210,'M0 0l52 6-20 34z'],[1540,30,190,-150,'M0 0l28-20 22 34-36 12z'],[900,380,-170,150,'M0 0l40 4-10 30-36-6z'],[1120,390,-50,220,'M0 0l24-18 26 28-30 20z'],[1390,390,80,190,'M0 0l44 10-26 26z'],[1580,370,200,130,'M0 0l34-12 10 32-36 10z']];
 const letters=(t,x,y)=>[...t].map((c,k)=>`<g transform="translate(${x+k*156} ${y-k*14})rotate(${k?5:-5} 80 130)"><path class="cg" d="${LETTER[c]}"/></g>`).join('');
-const strip=(p,t='')=>{
+// Up to three signs fit next to the face.
+const sign=(t,x)=>t.length<3?letters(t,x,78):`<g transform="translate(${x+(x<1000?52:-30)} 127)scale(.62)">${letters(t,0,0)}</g>`;
+const strip=(p,t='',took)=>{
   const turn=p?' transform="rotate(180 1200 210)"':'',flip=p?' transform="matrix(-1 0 0 1 2400 0)"':'';
   return`<div class="cw" data-p="${p}"><svg class="cx" viewBox="0 0 2400 420"><clipPath id="cw${p}"><path d="${TORN.open}"${turn}/></clipPath><clipPath id="cf${p}"><path d="${TORN.face}"/></clipPath>`
     +`<g${turn}><path class="cu" d="${TORN.under}"/><path d="${TORN.paper}"/><path class="i" d="${TORN.band}"/></g>`
-    +`<g clip-path="url(#cw${p})"><g${flip}><path class="t" d="${TORN.pane}"/>${DOTS[1]}${RUSH}<g clip-path="url(#cf${p})"><path class="t" d="M-760-80H1500V500H-760z"/>${DOTS[0]}${RUSH}<g class="cd">${closeUp(who[p])}</g></g></g><path class="cf" d="M-760-80H3160V500H-760Z"/></g>${SCRAP.map(([x,y,,dy,d],k)=>!t&&p===+(dy<0)?'':`<g transform="translate(${x} ${y})"><path class="sc${k%3===1?' i':''}" data-k="${k}" d="${d}"/></g>`).join('')}${letters(t,p?738:1346,78)}</svg><p class="cp"><b></b></p></div>`;
+    +`<g clip-path="url(#cw${p})"><g${flip}>${took?`<g class="fo"><path class="t" d="M-760-80H3160V500H-760z"/>${DOTS[1]}${RUSH}<g class="fh"><g transform="matrix(-1 0 0 1 2400 0)">${closeUp(who[1-p])}</g></g></g><g class="tk"><path d="M3000-80L3250-80L3300 10L3262 74L3330 150L3274 220L3336 300L3280 372L3320 500H3000z"/><path class="i" d="M-760-80L3200-80L3252 10L3214 74L3282 150L3226 220L3288 300L3232 372L3272 500H-760z"/>`:'<g>'}<path class="t" d="${TORN.pane}"/>${DOTS[1]}${RUSH}<g clip-path="url(#cf${p})"><path class="t" d="M-760-80H1500V500H-760z"/>${DOTS[0]}${RUSH}<g class="cd">${closeUp(who[p])}</g></g></g></g><path class="cf" d="M-760-80H3160V500H-760Z"/></g>${SCRAP.map(([x,y,,dy,d],k)=>!t&&p===+(dy<0)?'':`<g transform="translate(${x} ${y})"><path class="sc${k%3===1?' i':''}" data-k="${k}" d="${d}"/></g>`).join('')}${sign(t,p?738:1346)}</svg><p class="cp"><b></b></p></div>`;
 };
 /* The sound of a cut-in, a short mp3. The silence some browsers put in front of it is skipped. */
 const BOOM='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+IBReYMCqDC8Sfc/H6EED5lVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+2LEt4PMFaLXQYR8gAAANIAAAARVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV';
@@ -679,15 +699,15 @@ snd.boom=(at,v)=>{
 /* How long until the cut-in is gone, and what sends it away early. f runs as it starts to leave: always, and once. */
 const OUT=200;let cutTill=0,cutEnd=null,cutSkip=null;
 const cutLeft=()=>Math.max(0,cutTill-now()),cutOn=()=>pref.cut!==false&&!document.hidden,endCut=()=>cutEnd?.();
-const HIT=[100,240]; // a bonus, the start
+const HIT=[100,240],RIP=330; // a finished line, the start; and how much later the second beat is
 const showCut=(html,T,f,v)=>{
   endCut();
-  const box=$('cut'),at=$('board').getBoundingClientRect(),born=now(),W=T-OUT,run=[],big=html.includes('"cv"'),H=full()?HIT[+big]:0;let t0,t1,t2,paid=false;
+  const box=$('cut'),at=$('board').getBoundingClientRect(),born=now(),W=T-OUT,run=[],big=html.includes('"cv"'),H=full()?HIT[+big]:0,took=html.includes('"tk"')&&full(),B=took?H+RIP:H;let t0,t1,t2,paid=false;
   const pay=()=>{if(!paid){paid=true;f?.()}};
   // k: [ms, frame, how to go on from there]
   const go=(el,k)=>run.push(el.animate(k.map(([ms,fr,easing='linear'])=>({...fr,offset:ms/T,easing})),{duration:T,fill:'both'}));
   // a jolt on the beat that dies away. It moves translate, so it adds to whatever else moves there
-  const jolt=(el,x,y)=>go(el,[[0,{translate:'0 0'}],[H-1,{translate:'0 0'}],...[[1,1],[-.8,-.7],[.55,.5],[-.35,-.3],[.15,.15]].map(([a,b],k)=>[H+k*42,{translate:`${a*x}px ${b*y}px`}]),[H+230,{translate:'0 0'}],[T,{translate:'0 0'}]]);
+  const jolt=(el,x,y)=>go(el,[[0,{translate:'0 0'}],[B-1,{translate:'0 0'}],...[[1,1],[-.8,-.7],[.55,.5],[-.35,-.3],[.15,.15]].map(([a,b],k)=>[B+k*42,{translate:`${a*x}px ${b*y}px`}]),[B+230,{translate:'0 0'}],[T,{translate:'0 0'}]]);
   box.innerHTML=html;box.hidden=false;box.style.setProperty('--y',Math.round(Math.max(innerHeight*.3,Math.min(innerHeight*.7,at.top+at.height/2)))+'px');
   if(!full())go(box,[[0,{opacity:1}],[W,{opacity:1}],[T,{opacity:0}]]);
   else{
@@ -700,31 +720,34 @@ const showCut=(html,T,f,v)=>{
       // a slash from the player's side, then it bursts open, holds for a moment and settles
       else go(x,[[0,{transform:'scaleY(.03)',clipPath:ends[+p]}],[H-30,{transform:'scaleY(.05)',clipPath:all}],[H,{transform:'scaleY(1.24)',clipPath:all}],[H+70,{transform:'scaleY(1.2)',clipPath:all},'ease-out'],[H+190,{transform:'scaleY(1)',clipPath:all}],...leave]);
       jolt(w,side*(big?14:9),big?10:6);
-      go(x.querySelector('.cf'),[[0,{opacity:1}],[H+40,{opacity:1}],[H+190,{opacity:0}],[T,{opacity:0}]]);
-      go(x.querySelector('.cd'),[[0,{transform:'scale(1.35)'}],[H+30,{transform:'scale(1.35)'},'cubic-bezier(.1,.8,.3,1)'],[H+230,{transform:'scale(1)'}],[T,{transform:'scale(1.05)'}]]);
+      go(x.querySelector('.cf'),[[0,{opacity:took?.6:1}],[H+40,{opacity:took?.6:1}],[H+190,{opacity:0}],...took?[[B-1,{opacity:0}],[B,{opacity:1}],[B+30,{opacity:1}],[B+200,{opacity:0}]]:[],[T,{opacity:0}]]);
+      // the other player's face takes the push as your color comes through
+      x.querySelectorAll('.fh').forEach(e=>go(e,[[0,{transform:'none'}],[B-70,{transform:'translateX(-30px)'},'ease-in'],[B+20,{transform:'translateX(420px) rotate(9deg)'}],[T,{transform:'translateX(420px) rotate(9deg)'}]]));
+      x.querySelectorAll('.tk').forEach(e=>{if(took)go(e,[[0,{transform:'translateX(-3400px)'}],[B-150,{transform:'translateX(-3400px)'},'cubic-bezier(.5,0,.9,.7)'],[B,{transform:'translateX(0)'}],[T,{transform:'translateX(0)'}]])});
+      go(x.querySelector('.cd'),[[0,{transform:'scale(1.35)'}],[B+30,{transform:'scale(1.35)'},'cubic-bezier(.1,.8,.3,1)'],[B+230,{transform:'scale(1)'}],[T,{transform:'scale(1.05)'}]]);
       x.querySelectorAll('.sp').forEach(e=>go(e,[[0,{transform:'translateX(500px)'}],[T,{transform:`translateX(${-T}px)`}]]));
-      x.querySelectorAll('.sc').forEach(e=>{const k=+e.dataset.k,[,,dx,dy]=SCRAP[k],off={opacity:0,transform:'none'};go(e,[[0,off],[H-1,off],[H,{opacity:1,transform:'scale(1.5)'},'cubic-bezier(.1,.7,.4,1)'],[H+330,{opacity:1,transform:`translate(${dx}px,${dy}px) rotate(${k%2?150:-130}deg)`},'ease-in'],[H+520,{opacity:0,transform:`translate(${dx*1.2}px,${dy+90}px) rotate(${k%2?230:-200}deg)`}],[T,{opacity:0}]])});
+      x.querySelectorAll('.sc').forEach(e=>{const k=+e.dataset.k,[,,dx,dy]=SCRAP[k],off={opacity:0,transform:'none'};go(e,[[0,off],[B-1,off],[B,{opacity:1,transform:'scale(1.5)'},'cubic-bezier(.1,.7,.4,1)'],[B+330,{opacity:1,transform:`translate(${dx}px,${dy}px) rotate(${k%2?150:-130}deg)`},'ease-in'],[B+520,{opacity:0,transform:`translate(${dx*1.2}px,${dy+90}px) rotate(${k%2?230:-200}deg)`}],[T,{opacity:0}]])});
       const far={opacity:0,transform:`translateX(${-side*140}px)`},gap={opacity:0,transform:`translateX(${side*60}px)`},still={opacity:1,transform:'none'};
-      go(w.querySelector('.cp'),[[0,far],[H+40,far,'cubic-bezier(.1,.8,.3,1)'],[H+170,still],[W,still],[W+90,gap],[T,gap]]);
+      go(w.querySelector('.cp'),[[0,far],[B+40,far,'cubic-bezier(.1,.8,.3,1)'],[B+170,still],[W,still],[W+90,gap],[T,gap]]);
     });
     // the letters come down together, on the beat
     box.querySelectorAll('.cg').forEach((e,k)=>{const up={opacity:0,transform:`rotate(${k%2?-14:14}deg) scale(3)`},down={opacity:1,transform:'scale(.9)'};
-      go(e,[[0,up],[H-80,up,'ease-in'],[H,down],[H+70,down,'ease-out'],[H+140,{opacity:1,transform:'scale(1.1)'},'ease-in-out'],[H+230,{opacity:1,transform:'none'}],[T,{opacity:1,transform:'scale(1.04)'}]])});
+      go(e,[[0,up],[B-80,up,'ease-in'],[B,down],[B+70,down,'ease-out'],[B+140,{opacity:1,transform:'scale(1.1)'},'ease-in-out'],[B+230,{opacity:1,transform:'none'}],[T,{opacity:1,transform:'scale(1.04)'}]])});
     // with two strips the letters are on their own, so they leave on their own
     box.querySelectorAll('.cv').forEach(e=>{jolt(e,-12,12);go(e,[[0,{opacity:1}],[W,{opacity:1}],[W+110,{opacity:0}],[T,{opacity:0}]])});
-    // behind a bonus the whole stage takes the hit
+    // behind a finished line the whole stage takes the hit
     if(!big)[$('play'),...document.querySelectorAll('.side')].forEach(e=>jolt(e,html.includes('data-p="1"')?-11:11,9));
-    t0=setTimeout(()=>buzz(big?[45,30,25]:40),H);
+    t0=setTimeout(()=>buzz(big?[45,30,25]:40),B);if(took)snd.slam(H/1000,.5);
   }
-  snd.boom(H/1000,v);
+  snd.boom(B/1000,v);
   cutTill=born+T;t1=setTimeout(pay,W);t2=setTimeout(endCut,T);
   cutEnd=()=>{clearTimeout(t0);clearTimeout(t1);clearTimeout(t2);cutEnd=cutSkip=null;cutTill=0;box.hidden=true;box.innerHTML='';run.forEach(a=>a.cancel());pay()};
   cutSkip=()=>{if(now()-born<250||cutLeft()<=OUT)return;run.forEach(a=>{a.currentTime=W});cutTill=now()+OUT;clearTimeout(t1);clearTimeout(t2);t2=setTimeout(endCut,OUT);hush();pay()};
 };
-// The bigger the bonus, the bigger the strip.
-const bonusCut=(p,lines,f)=>{
-  const n=lines.length;showCut('<div class="dim"></div>'+strip(p,'+'+(1+2*n)),(full()?900:1000)+n*70,f,1.1+n*.2);
-  $('cut').style.setProperty('--z',.88+n*.05);$('cut').className='';$('cut').querySelector('.cp b').textContent=lines.map(k=>['Row','Column','Box'][k]).join(' + ');
+// The more lines, the bigger the strip. plus: how many cells the player gained; took: how many of those were the other player's.
+const lineCut=(p,lines,plus,took,f)=>{
+  const n=lines.length;showCut('<div class="dim"></div>'+strip(p,'+'+plus,took),(full()?900+(took&&RIP):1000)+n*70,f,1.1+n*.2);
+  $('cut').style.setProperty('--z',.88+n*.05);$('cut').className='';$('cut').querySelector('.cp b').textContent=(n>2?'3 lines':lines.map(k=>['Row','Column','Box'][k]).join(' + '))+(took?' taken':' done');
 };
 // Both players, at the start. It says whether it is showing; if not, f has already run.
 const versus=f=>{
@@ -785,9 +808,9 @@ addEventListener('keydown',e=>{
    The board plays a made-up game by itself, with the avatars you chose.
    It runs when animations are on. The button next to it plays and pauses it either way. */
 const DEMO={val:'093004710046507932071239400400003620730026184060081357104000890689000273000608541',sol:'293864715846517932571239468418753629735926184962481357154372896689145273327698541',
-  own:'.1...10...1...0..0..00............1.....01....1..1.1.10.0...11..0....0.0........0',moves:[45,30,55,25,68,73,58,74,3,48,57,38,9,26,59,47,18,13,72,39,29,4,0,62,31,66,8,35,76,67,28]};
+  own:'.1...10...1...0..0..00............1.....01....1..1.1.10.0...11..0....0.0........0',moves:[31,28,74,4,9,55,8,38,68,39,73,35,58,62,30,26,66,59,48,29,3,47,13,18,72,0,76,45,25,57,67]};
 let demoAt,demoT=0,demoOn=null; // demoOn: what the button was last set to
-const demoReset=()=>{demoAt={k:0,val:[...DEMO.val].map(Number),own:[...DEMO.own].map(c=>c==='.'?-1:+c),score:[12,11],last:-1,got:0,lines:[]}};
+const demoReset=()=>{demoAt={k:0,val:[...DEMO.val].map(Number),own:[...DEMO.own].map(c=>c==='.'?-1:+c),turn:0,extra:0,score:[0,1].map(p=>[...DEMO.own].filter(c=>c===String(p)).length),last:-1,got:0,lines:[]}};
 const demoGoes=()=>demoOn??full();
 const demoBtn=()=>{const on=demoGoes(),b=$('demo');b.dataset.on=on?1:0;b.lastElementChild.textContent=on?'Pause demo':'Play demo'};
 const demoDraw=()=>{
@@ -797,12 +820,13 @@ const demoDraw=()=>{
   h+=val.map((v,i)=>{const [x,y]=xy(i),o=own[i];return v?`<g${i===last?' id="demoN"':''}>${o<0?'':`<path class="m${o?1:0}" d="M${x} ${y}h100v100h-100z"/>`}<text x="${x+50}" y="${y+72}"${o<0?'':' fill="#fff"'}>${v}</text></g>`:''}).join('');
   h+=[1,2,3,4,5,6,7,8].map(k=>`<path class="${k%3?'':'k'}" d="M${k*100} 0V900M0 ${k*100}H900"/>`).join('');
   if(last>=0){const [x,y]=xy(last);h+=`<path fill="none" d="M${x+5} ${y+5}h90v90h-90z" style="stroke:#15191f;stroke-width:10"/>`;
-    if(got>1){const a=Math.min(760,Math.max(0,x-20)),b=y>150?y-115:y+115;h+=`<g id="demoP"><rect x="${a}" y="${b}" width="140" height="100" rx="50" fill="#101b33"/><text x="${a+70}" y="${b+73}" fill="#fff">+${got}</text></g>`}}
+    if(lines.length){const a=Math.min(760,Math.max(0,x-20)),b=y>150?y-115:y+115;h+=`<g id="demoP"><rect x="${a}" y="${b}" width="140" height="100" rx="50" fill="#101b33"/><text x="${a+70}" y="${b+73}" fill="#fff">+${got}</text></g>`}}
   $('mini').innerHTML=h;[0,1].forEach(p=>$('pl'+p).lastElementChild.textContent=score[p]);
 };
 const demoMove=()=>{
-  const d=demoAt,i=DEMO.moves[d.k],p=d.k%2;d.k++;d.val[i]=+DEMO.sol[i];d.own[i]=p;d.last=i;
-  d.lines=[0,1,2].filter(k=>rcb.every((u,j)=>u[k]!==rcb[i][k]||d.val[j])).map(k=>[k,rcb[i][k]]);d.got=1+2*d.lines.length;d.score[p]+=d.got;demoDraw();
+  const d=demoAt,i=DEMO.moves[d.k],p=d.turn;d.k++;d.val[i]=+DEMO.sol[i];d.own[i]=p;d.last=i;
+  d.lines=[0,1,2].filter(k=>rcb.every((u,j)=>u[k]!==rcb[i][k]||d.val[j])).map(k=>[k,rcb[i][k]]);const was=d.score[p];if(d.lines.length)rcb.forEach((u,j)=>{if(d.own[j]>=0&&d.lines.some(([k,n])=>u[k]===n))d.own[j]=p});if(d.lines.length&&!d.extra)d.extra=1;else{d.extra=0;d.turn=1-p}
+  d.score=[0,1].map(q=>d.own.filter(o=>o===q).length);d.got=d.score[p]-was;demoDraw();
   const box={transformBox:'fill-box',transformOrigin:'center'},n=$('demoN'),q=$('demoP');Object.assign(n.style,box);
   an(n,[{transform:'scale(.3)'},{transform:'scale(1.18)',offset:.6},{transform:'none'}],{duration:300});
   if(q){Object.assign(q.style,box);an(q,[{transform:'translateY(40%) scale(.4)',opacity:0},{transform:'scale(1.12)',opacity:1,offset:.6},{transform:'none',opacity:1}],{duration:320});an($('pl'+p).lastElementChild,[{transform:'none'},{transform:'scale(1.25)',offset:.4},{transform:'none'}],{duration:320})}
@@ -812,7 +836,7 @@ const demoTick=()=>{
   let wait=500;demoBtn();
   // on a small phone the board is not there, and behind a window or another tab it waits
   if(demoGoes()&&!document.hidden&&$('demo').checkVisibility()&&!document.querySelector('dialog[open]')){
-    if(demoAt.k<DEMO.moves.length){demoMove();wait=demoAt.k===DEMO.moves.length?4000:demoAt.got>1?1500:1000}else{demoReset();demoDraw();wait=1200}
+    if(demoAt.k<DEMO.moves.length){demoMove();wait=demoAt.k===DEMO.moves.length?4000:demoAt.lines.length?1500:1000}else{demoReset();demoDraw();wait=1200}
   }
   demoT=setTimeout(demoTick,wait);
 };
@@ -827,12 +851,13 @@ $('demo').addEventListener('click',e=>{e.stopPropagation();demoOn=!demoGoes();de
 $('hero').addEventListener('click',()=>$($('resume').hidden?'mBot':'resume').click());
 /* ---------- the computer player ---------- */
 // Name, how often it slips, how often it spots a cell that finishes something, how often it avoids setting one up for you.
-const BOTS=[['Easy',.18,.3,0,'Makes plenty of mistakes.'],['Medium',.1,.6,0,'Slips up now and then.'],['Hard',.02,1,.9,'Rarely wrong, and leaves you few easy points.']];
+const BOTS=[['Easy',.18,.3,0,'Makes plenty of mistakes.'],['Medium',.1,.6,0,'Slips up now and then.'],['Hard',.02,1,.9,'Rarely wrong, and leaves you little to take over.']];
 const okBot=k=>Number.isInteger(k)&&!!BOTS[k];
-const botPick=(v,sol,lv)=>{
+const botPick=(v,sol,lv,own=[])=>{
   const[,slip,greed,care]=BOTS[lv],R=Math.random,free=shuffle(v.flatMap((d,i)=>d?[]:[i]));
-  // how many of the cell's row, column and box have exactly n empty cells left
-  const gaps=free.map(i=>rcb[i].map((u,k)=>rcb.reduce((n,w,j)=>n+(w[k]===u&&!v[j]),0))),with_=n=>gaps.map(g=>g.filter(q=>q===n).length),ends=with_(1),gifts=with_(2);
+  // for each cell: what it gets you if it finishes something, and what the other player could take after it
+  const line=(i,k)=>rcb.flatMap((u,j)=>u[k]===rcb[i][k]?[j]:[]),left=q=>q.filter(j=>!v[j]).length,near=free.map(i=>[0,1,2].map(k=>line(i,k)));
+  const ends=near.map(q=>{const f=q.filter(w=>left(w)===1);return f.length&&1+new Set(f.flat().filter(j=>own[j]===0)).size}),gifts=near.map(q=>q.filter(w=>left(w)===2).reduce((n,w)=>n+2+w.filter(j=>own[j]===1).length,0));
   let l=[...free.keys()];const top=Math.max(...ends);
   if(top&&R()<greed)l=l.filter(q=>ends[q]===top);
   if(R()<care){const low=Math.min(...l.map(q=>gifts[q]));l=l.filter(q=>gifts[q]===low)}
@@ -878,6 +903,9 @@ let page='front',S=null,sel=40,noteOn=false,net=null,room=null,roomSay='Connecti
 // Players could once pick a color. What was saved then goes back to red and blue.
 {const d=store.get('duel',null);if(d?.col&&Array.isArray(d.names)){d.names=d.names.map((n,p)=>d.bot==null&&['Red','Blue','Green','Purple','Orange','Pink'].includes(n)?COLOUR[p]:n);delete d.col;store.set('duel',d)}
 if(pref.col){delete pref.col;store.set('pref',pref)}}
+
+// Games saved while finishing a line gave points: now the score is how many cells you own.
+{const d=store.get('duel',null);if(Array.isArray(d?.own)&&!(d.took&&d.miss)){d.took??=[0,0];d.miss??=[0,0];d.score=[0,1].map(p=>d.own.filter(o=>o===p).length);store.set('duel',d)}}
 
 /* ---------- board ---------- */
 const cells=[...Array(81)].map((_,i)=>{
@@ -931,9 +959,9 @@ const nope=(el,msg)=>{an(el,[0,-1,1,-.7,.5,0].map(k=>({transform:`translateX(${k
 /* scores climb when the points land, not before */
 const shown=[0,0],rolling=[0,0];let rollId=0;
 const minus=n=>String(n).replace('-','−');
-const setScore=(p,v)=>{shown[p]=v;$('sc'+p).textContent=minus(v);if(S?.mode==='duel')$('un'+p).textContent=Math.abs(v)===1?'point':'points'};
+const setScore=(p,v)=>{shown[p]=v;$('sc'+p).textContent=minus(v);if(S?.mode==='duel')$('un'+p).textContent=v===1?'cell':'cells'};
 const rollScore=(p,to,wait)=>{
-  const id=++rollId,from=shown[p],n=Math.min(8,Math.abs(to-from));rolling[p]=id;if(!n)return;
+  const id=++rollId,from=shown[p],n=Math.min(8,Math.abs(to-from));rolling[p]=id;if(!n){rolling[p]=0;return}
   const bump=()=>an($('sc'+p),[{opacity:.6},{opacity:1}],{duration:160},[{opacity:.5},{opacity:1}]);
   if(!full()||document.hidden){setScore(p,to);bump();rolling[p]=0;return}
   for(let k=1;k<=n;k++)setTimeout(()=>{if(rolling[p]!==id)return;setScore(p,Math.round(from+(to-from)*k/n));bump();if(k===n)rolling[p]=0},wait+k*50);
@@ -945,18 +973,18 @@ const render=()=>{
   if(!S)return;
   const live=started(),v=S.val,[sr,sc,sb]=rcb[sel],hot=v[sel],gaps=[0,1,2].map(()=>Array(9).fill(0));
   v.forEach((d,i)=>{if(!d)rcb[i].forEach((u,k)=>gaps[k][u]++)});
-  // What a right number in empty cell i is worth when it finishes something, or 0.
+  // How many cells a right number in empty cell i gets you when it finishes something, or 0.
   const at=S.mode==='duel'&&!S.over&&rcb[S.last?.i]?S.last:null; // the last move, right or wrong
-  const prize=i=>{const n=S.mode==='duel'&&!S.over?rcb[i].filter((u,k)=>gaps[k][u]===1).length:0;return n&&1+2*n};
+  const foe=1-mine(),prize=i=>{if(S.mode!=='duel'||S.over)return 0;const ks=[0,1,2].filter(k=>gaps[k][rcb[i][k]]===1);return ks.length&&1+S.own.filter((o,j)=>o===foe&&ks.some(k=>rcb[j][k]===rcb[i][k])).length};
   cells.forEach((b,i)=>{
-    const[r,c,x]=rcb[i],d=live?v[i]:0,own=S.own[i];let k='c'+b.dataset.k;
+    const[r,c,x]=rcb[i],d=live?v[i]:0,own=held?.at.has(i)?held.p:S.own[i];let k='c'+b.dataset.k;
     if(live&&!S.over){if(hot&&d===hot)k+=' s';else if(r===sr||c===sc||x===sb)k+=' p'}
     if(d&&own>=0)k+=(S.mode==='duel'?' o':' t')+own;
     if(b.className!==k)b.className=k;b.tabIndex=i===sel?0:-1;
     const win=d?0:prize(i),note=live&&!d&&!win&&S.notes[i],key=d+'/'+(note||0)+'/'+win;
     if(b.dataset.key!==key){b.dataset.key=key;
-      b.innerHTML=d?`<span>${d}</span>`:note?`<span class="n">${[1,2,3,4,5,6,7,8,9].map(q=>`<i>${note>>q&1?q:''}</i>`).join('')}</span>`:win?`<i class="w${win>3?' hi':''}">+${win}</i>`:''}
-    b.setAttribute('aria-label',`Row ${r+1}, column ${c+1}, ${d?d+(S.mode==='duel'&&own>=0?', '+S.names[own]:''):'empty'+(win?`, worth ${win} points`:note?', notes '+[1,2,3,4,5,6,7,8,9].filter(q=>note>>q&1).join(' '):'')}${at&&at.i===i?d?', last move':`, not ${at.d}`:''}`);
+      b.innerHTML=d?`<span>${d}</span>`:note?`<span class="n">${[1,2,3,4,5,6,7,8,9].map(q=>`<i>${note>>q&1?q:''}</i>`).join('')}</span>`:win?`<i class="w${win>4?' hi':''}">+${win}</i>`:''}
+    b.setAttribute('aria-label',`Row ${r+1}, column ${c+1}, ${d?d+(S.mode==='duel'&&own>=0?', '+S.names[own]:''):'empty'+(win?`, gets you ${win} cell${win>1?'s':''}`:note?', notes '+[1,2,3,4,5,6,7,8,9].filter(q=>note>>q&1).join(' '):'')}${at&&at.i===i?d?', last move':`, not ${at.d}`:''}`);
   });
   cur.style.transform=`translate(${sc*100}%,${sr*100}%)`;cur.hidden=!live||!!S.over;cur.classList.toggle('on',S.mode==='duel'&&S.own[sel]>=0);
   mark.hidden=!at;if(at){mark.style.transform=`translate(${rcb[at.i][1]*100}%,${rcb[at.i][0]*100}%)`;const no=!v[at.i],q=no?[3,9,1,7,at.d].find(k=>!(S.notes[at.i]>>k&1))-1:0;mark.className=no?'last no':'last';mark.firstChild.style.cssText=no?`--x:${q%3};--y:${q/3|0}`:''}
@@ -965,16 +993,16 @@ const render=()=>{
   const tally=[0,0];
   for(const p of[0,1]){
     $('nm'+p).textContent=S.names[p];
-    const val=S.mode==='duel'?S.score[p]:p===S.me?S.puz.filter((q,i)=>!q&&S.val[i]).length:[...S.oppMask].filter(q=>q==='1').length;
+    const val=S.mode==='duel'?rolling[p]<0?shown[p]:S.score[p]:p===S.me?S.puz.filter((q,i)=>!q&&S.val[i]).length:[...S.oppMask].filter(q=>q==='1').length;
     tally[p]=val;
     if(!rolling[p]&&(shown[p]!==val||$('sc'+p).textContent!==minus(val)))setScore(p,val);
     if(S.mode==='race')$('un'+p).textContent='of '+S.puz.filter(q=>!q).length;else setScore(p,shown[p]);
     $('mini'+p).hidden=!(S.mode==='race'&&p!==S.me);
     if(S.mode==='race'&&p!==S.me)[...$('mini'+p).children].forEach((e,i)=>{const k=!live?'':S.puz[i]?'g':S.oppMask[i]==='1'?'f':'';if(e.className!==k){e.className=k;if(k==='f')an(e,[{transform:'scale(1.5)'},{transform:'none'}],{duration:220})}});
   }
-  // The lead goes by the difference, because scores can drop below zero. The winner takes the whole bar.
+  // The lead goes by the difference. The winner takes the whole bar.
   const gap=tally[0]-tally[1];
-  app.style.setProperty('--lead',(S.over&&S.over.win>=0?S.over.win?0:100:Math.max(8,Math.min(92,50+gap*3)))+'%');
+  app.style.setProperty('--lead',(S.over&&S.over.win>=0?S.over.win?0:100:Math.max(8,Math.min(92,50+gap*1.5)))+'%');
   app.dataset.me=S.over&&S.over.win>=0?S.over.win:mine();
   if(S.mode==='duel'&&!S.over)app.dataset.turn=S.turn;else delete app.dataset.turn;
   if(S.over&&S.over.win>=0)app.dataset.win=S.over.win;else delete app.dataset.win;
@@ -997,13 +1025,16 @@ const landHit=(i,d,p)=>{
   snd.place(S.streak[p]++);buzz(14);
   if(S.val.filter(q=>q===d).length===9){snd.digit();cells.filter((b,j)=>S.val[j]===d).forEach((b,k)=>an(b,POP(1.18),{duration:320,delay:200+k*40}));an($('p'+d),POP(1.12),{duration:320,delay:200})}
 };
-/* then the points go to the score, and a finished line lights up once, outward from the last number */
-const payOut=(i,p,lines,total,plus)=>{
-  const[r,c]=rcb[i],lit=[{backgroundColor:TINT[p],color:'#15171a',offset:0}];
-  if(plus){popScore(p,'+'+plus);an($('sc'+p),POP(1.12+plus*.05),{duration:360,delay:60});if(lines.length)an($('edge'),[{transform:'scaleY(2.4)'},{transform:'none'}],{duration:420})}
-  rollScore(p,total,120);if(!lines.length)return;
-  snd.line(lines.length);buzz(25);
-  lines.forEach(k=>rcb.forEach((u,j)=>{if(u[k]===rcb[i][k])an(cells[j],[{...lit[0],transform:'none',zIndex:3},{transform:'scale(1.17)',zIndex:3,offset:.3},{transform:'none',offset:.65}],{duration:560,delay:40+Math.max(Math.abs(u[0]-r),Math.abs(u[1]-c))*38},lit)}));
+/* then the score moves. A finished line lights up once, outward from the last number, and in it the other player's
+   cells turn over to your color */
+const payOut=(i,p,lines,plus,took,total=S.score)=>{
+  const[r,c]=rcb[i],lit=[{backgroundColor:TINT[p],color:'#15171a',offset:0}],old=p?'var(--red)':'var(--blue)',mineNow=p?'var(--blue)':'var(--red)',wait=j=>40+Math.max(Math.abs(rcb[j][0]-r),Math.abs(rcb[j][1]-c))*45;
+  if(plus){popScore(p,'+'+plus);an($('sc'+p),POP(1.12+Math.min(plus,8)*.04),{duration:360,delay:60})}
+  if(took.length){popScore(1-p,'−'+took.length);an($('edge'),[{transform:'scaleY(2.4)'},{transform:'none'}],{duration:420})}
+  total.forEach((n,q)=>rollScore(q,n,120));if(!lines.length)return;
+  snd.line(lines.length);snd.turnOver(took.length);buzz(25);
+  rcb.forEach((u,j)=>{if(!took.includes(j)&&lines.some(k=>u[k]===rcb[i][k]))an(cells[j],[{...lit[0],transform:'none',zIndex:3},{transform:'scale(1.17)',zIndex:3,offset:.3},{transform:'none',offset:.65}],{duration:560,delay:wait(j)},lit)});
+  took.forEach(j=>an(cells[j],[{transform:'none',backgroundColor:old,zIndex:4},{transform:'scale(1.1) rotateY(90deg)',backgroundColor:old,zIndex:4,offset:.36},{transform:'scale(1.1) rotateY(90deg)',backgroundColor:mineNow,zIndex:4,offset:.361},{transform:'scale(1.22) rotateY(0deg)',backgroundColor:mineNow,zIndex:4,offset:.7},{transform:'none',backgroundColor:mineNow,zIndex:4}],{duration:520,delay:wait(j),fill:'backwards'},[{backgroundColor:old,offset:0}]));
 };
 /* a wrong number: it shows crossed out for a moment and the board gives a small shake */
 const wrongHit=(i,d,p)=>{
@@ -1026,23 +1057,30 @@ const enter=d=>{
 const pencil=d=>{S.notes[sel]^=1<<d;saveDuel();render();snd.tap();an(cells[sel].querySelector('.n')?.children[d-1],[{transform:'scale(1.5)'},{transform:'none'}],{duration:180})};
 // One move in a game with turns, by a person or the computer: number d goes in cell i.
 const next=()=>solo()&&!botTurn()?'Your turn.':`${S.names[S.turn]}’s turn.`,doer=p=>solo()&&!p?'You':S.names[p];
+// Until the cut-in has gone, cells that changed hands keep their old color: held says which, and whose they were.
+let held=null;
+const count=d=>{d.score=[0,1].map(p=>d.own.filter(o=>o===p).length)};
 const place=(i,d,p)=>{
   if(S.sol[i]===d){
+    const foe=1-p,was=S.score[p],ahead_=was>S.score[foe];
     S.val[i]=d;S.own[i]=p;S.notes[i]=0;clearPeers(i,d);S.last={i,d};
-    const lines=fullLines(i),pts=1+2*lines.length,was=S.score[p]-S.score[1-p];S.score[p]+=pts;
-    const done=S.val.every(Boolean),g=S,cut=!!lines.length&&cutOn(),pay=()=>{if(S!==g)return;payOut(i,p,lines,S.score[p],pts);if(cut&&!done)turnFx(S.turn)};
-    if(cut)rolling[p]=-1; // the old score stays up until the points land
-    if(!done)nextTurn(cut);else render();
-    landHit(i,d,p);if(cut)bonusCut(p,lines,pay);else pay();
-    say(`${done?'':next()+' '}${doer(p)} ${was<0&&was+pts>0?`took the lead with +${pts}`:`got +${pts}`}${was<0&&was+pts>0?'':lines.length?' for finishing a '+lines.map(k=>['row','column','box'][k]).join(' and a '):''}.`);
+    const lines=fullLines(i),took=rcb.flatMap((u,j)=>S.own[j]===foe&&lines.some(k=>u[k]===rcb[i][k])?[j]:[]),done=S.val.every(Boolean),again=!!lines.length&&!done&&!S.extra; // one extra turn, not a chain of them: otherwise the last few cells sweep the board
+    took.forEach(j=>S.own[j]=p);S.took[p]+=took.length;count(S);
+    const plus=S.score[p]-was,g=S,cut=!!lines.length&&cutOn(),hold=cut&&took.length?{p:foe,at:new Set(took)}:null,
+      pay=()=>{if(S!==g)return;if(held===hold)held=null;payOut(i,p,lines,plus,took);render();if(cut&&!done)turnFx(S.turn)};
+    held=hold;if(cut)rolling[0]=rolling[1]=-1; // the old scores stay up until the cells change hands
+    if(!done)nextTurn(cut,again);else render();
+    landHit(i,d,p);if(cut)lineCut(p,lines,plus,took.length,pay);else pay();
+    const me=doer(p),what=lines.length>1?lines.length+' lines':'a '+['row','column','box'][lines[0]];
+    say(lines.length?`${done||again?'':next()+' '}${me} ${took.length?`took over ${took.length} cell${took.length>1?'s':''}`:'finished '+what}${!again?'.':me==='You'&&solo()?'. Go again.':' and goes again.'}`:`${done?'':next()+' '}${me} ${!ahead_&&S.score[p]>S.score[foe]?'took the lead':'got +1'}.`);
     if(done)endDuel();
-  }else{S.score[p]--;if(S.miss)S.miss[p]++;S.last={i,d};S.notes[i]&=~(1<<d);nextTurn();wrongHit(i,d,p);popScore(p,'−1');rollScore(p,S.score[p],150);say(`${next()} ${doer(p)} lost a point: ${d} doesn’t go there.`)}
+  }else{S.miss[p]++;S.last={i,d};S.notes[i]&=~(1<<d);nextTurn();wrongHit(i,d,p);say(`${next()} ${d} doesn’t go there.`)}
 };
 // It waits a moment, as if thinking, and never while a window or a cut-in is showing or the page is hidden.
 const botTick=dt=>{
   if(!botTurn()||document.hidden||dlg()||now()<cutTill)return;
   S.think??=1100+Math.random()*900;if((S.think-=dt)>0)return;
-  S.think=null;place(...botPick(S.val,S.sol,S.bot),1);
+  S.think=null;place(...botPick(S.val,S.sol,S.bot,S.own),1);
 };
 // The highest score wins, whether the board is full or the players stopped early.
 const ahead=()=>{const[a,b]=S.score;return a===b?-1:a>b?0:1};
@@ -1051,16 +1089,16 @@ const record=k=>{const r=store.get('rec',{})?.[k];return Array.isArray(r)&&r.len
 const endDuel=()=>{const[a,b]=S.score,w=ahead();if(solo())S.wins=record(S.bot);if(w>=0)S.wins[w]++;
   if(solo()&&w>=0)store.set('rec',{0:record(0),1:record(1),2:record(2),[S.bot]:S.wins});
   finish(w,w<0?'It’s a draw':solo()&&!w?'You win':`${S.names[w]} wins`,`${S.names[0]} ${minus(a)}, ${S.names[1]} ${minus(b)}`)};
-const nextTurn=quiet=>{
-  S.turn^=1;S.left=S.limit*1000;const p=S.turn;
+const nextTurn=(quiet,again)=>{
+  S.extra=again?1:0;if(!again)S.turn^=1;S.left=S.limit*1000;const p=S.turn;
   saveDuel();render();if(!quiet)turnFx(p);
 };
 const turnFx=p=>{snd.turn(p);an(figOf(p).closest('.side').querySelector('.tag'),[{transform:`translateX(${p?28:-28}px)`,opacity:0},{transform:'none',opacity:1}],{duration:260,easing:'cubic-bezier(.2,.8,.3,1)'},FADE);an(figOf(p),POP(1.12),{duration:340})};
 const finish=(win,title,sub)=>{
   if(S.mode==='race'){S.startAt=Math.min(S.startAt,now());veil.hidden=true} // it can end during the countdown
   S.over={win,title,sub};$('overT').textContent=title;$('overS').textContent=sub;
-  const m=S.mode==='duel'&&S.miss,c=[0,1].map(p=>S.own.filter(o=>o===p).length);$('overN').hidden=!m||!(c[0]+c[1]+m[0]+m[1]);
-  if(m)$('overN').textContent=`Cells ${c.join('–')}, bonuses ${c.map((n,p)=>(S.score[p]-n+m[p])/2).join('–')}, lost points ${m.join('–')}`;
+  const m=S.mode==='duel'&&S.miss;$('overN').hidden=!m||!(m[0]+m[1]+S.took[0]+S.took[1]);
+  if(m)$('overN').textContent=`Cells taken over ${S.took.join('–')}, wrong or late ${m.join('–')}`;
   if(S.mode==='duel'){saveDuel();$('clock').textContent=''}$('again').disabled=false;$('again').textContent='Rematch';$('toMenu').textContent=S.mode==='race'?'Back to room':'Home';shutDlg();tray(false);render();$('again').focus({preventScroll:true});
   const iWon=solo()?!win:S.mode==='duel'?win>=0:win===S.me;
   const jingle=()=>{if(!S?.over)return;if(win>=0&&iWon)return;snd.lose()},wait=cutLeft();if(wait)setTimeout(jingle,wait);else after(S.mode==='duel'?400:120,jingle);
@@ -1070,7 +1108,7 @@ const finish=(win,title,sub)=>{
 const swap=f=>{f();an($('play'),FADE,{},FADE)};
 const view=v=>{app.dataset.view=v;$('home').hidden=v!=='home';$('play').hidden=v!=='play'};
 const dealIn=()=>cells.map((b,i)=>an(b,[{transform:'scale(.4)',opacity:0},{transform:'scale(1.06)',opacity:1,offset:.7},{transform:'none',opacity:1}],{duration:260,delay:(rcb[i][0]+rcb[i][1])*18,fill:'backwards'}));
-const open=()=>{shutWin();view('play');document.querySelector('.b .tag').textContent=solo()?'Thinking…':'Your turn';$('clock').textContent='';$('menuT').innerHTML=S.mode==='race'?'End<span> game</span>':'Home';$('menu').setAttribute('aria-label',S.mode==='race'?'End game':'Home');shutDlg();tray(false);delete app.dataset.room;app.dataset.mode=S.mode;S.streak=[0,0];rolling[0]=rolling[1]=0;sel=S.val.findIndex(q=>!q);if(sel<0)sel=40;noteOn=false;for(const p of[0,1]){dress(p,p&&solo()?S.rv:S.mode==='duel'?pref.ch[p]:p===S.me?pref.ch[0]:net.oppCh);}veil.hidden=S.mode==='duel';if(!veil.hidden)veil.innerHTML='';render()};
+const open=()=>{shutWin();view('play');document.querySelector('.b .tag').textContent=solo()?'Thinking…':'Your turn';$('clock').textContent='';$('menuT').innerHTML=S.mode==='race'?'End<span> game</span>':'Home';$('menu').setAttribute('aria-label',S.mode==='race'?'End game':'Home');shutDlg();tray(false);delete app.dataset.room;app.dataset.mode=S.mode;S.streak=[0,0];rolling[0]=rolling[1]=0;held=null;sel=S.val.findIndex(q=>!q);if(sel<0)sel=40;noteOn=false;for(const p of[0,1]){dress(p,p&&solo()?S.rv:S.mode==='duel'?pref.ch[p]:p===S.me?pref.ch[0]:net.oppCh);}veil.hidden=S.mode==='duel';if(!veil.hidden)veil.innerHTML='';render()};
 
 /* ---------- same-screen duel ---------- */
 const typed=p=>$('name'+p).value.trim().slice(0,14)||COLOUR[p];
@@ -1078,14 +1116,14 @@ const typed=p=>$('name'+p).value.trim().slice(0,14)||COLOUR[p];
 const startDuel=(first=0,wins=[0,0],bot=null,rv=pref.rv)=>{
   const g=generate(LV[pref.lv][1]),vs=okBot(bot),limit=pref.clock;
   swap(()=>{
-    S={mode:'duel',lv:pref.lv,...g,val:g.puz.slice(),own:Array(81).fill(-1),notes:Array(81).fill(0),turn:first,first,score:[0,0],limit,left:limit*1000,names:vs?[$('name0').value.trim().slice(0,14)||'You','Computer']:[typed(0),typed(1)],wins,over:null,miss:[0,0],last:null,...vs&&{bot,rv,think:null}};
+    S={mode:'duel',lv:pref.lv,...g,val:g.puz.slice(),own:Array(81).fill(-1),notes:Array(81).fill(0),turn:first,first,score:[0,0],limit,left:limit*1000,names:vs?[$('name0').value.trim().slice(0,14)||'You','Computer']:[typed(0),typed(1)],wins,over:null,miss:[0,0],took:[0,0],extra:0,last:null,...vs&&{bot,rv,think:null}};
     open();say(`${solo()&&!first?'You go':S.names[first]+' goes'} first.${botTurn()?'':' Pick an empty cell, then a number.'}`);saveDuel();cells[sel].focus({preventScroll:true});
     // the numbers come in when the cut-in goes
     const game=S,deal=dealIn().filter(Boolean);if(versus(()=>{deal.forEach(a=>a.play());if(S===game)turnFx(game.turn)}))deal.forEach(a=>a.pause());
   });
 };
 const saveDuel=()=>{if(S?.mode==='duel')store.set('duel',S.over?null:S)};
-const okDuel=d=>d&&d.mode==='duel'&&[d.puz,d.sol,d.val,d.own,d.notes].every(a=>Array.isArray(a)&&a.length===81)&&LV[d.lv]&&Array.isArray(d.score)&&Array.isArray(d.wins)&&Array.isArray(d.names)&&(d.bot==null||okBot(d.bot)&&okCh(d.rv));
+const okDuel=d=>d&&d.mode==='duel'&&[d.puz,d.sol,d.val,d.own,d.notes].every(a=>Array.isArray(a)&&a.length===81)&&LV[d.lv]&&[d.score,d.miss,d.took].every(Array.isArray)&&Array.isArray(d.wins)&&Array.isArray(d.names)&&(d.bot==null||okBot(d.bot)&&okCh(d.rv));
 const resume=d=>{S=structuredClone(d);open();if(S.over)finish(S.over.win,S.over.title,S.over.sub);else say(next()+(botTurn()?'':' Pick an empty cell, then a number.'))};
 
 /* ---------- rooms: who is here and what each player last said ----------
@@ -1198,7 +1236,7 @@ const raceEnter=d=>{
   const i=sel;
   if(noteOn)return pencil(d);
   if(S.sol[i]===d){
-    S.val[i]=d;S.notes[i]=0;clearPeers(i,d);say('');render();landHit(i,d,S.me);payOut(i,S.me,fullLines(i),S.puz.filter((q,j)=>!q&&S.val[j]).length,0);
+    S.val[i]=d;S.notes[i]=0;clearPeers(i,d);say('');render();landHit(i,d,S.me);payOut(i,S.me,fullLines(i),0,[],Object.assign([],{[S.me]:S.puz.filter((q,j)=>!q&&S.val[j]).length}));
     net.mask=S.puz.map((q,j)=>!q&&S.val[j]?1:0).join('');
     if(S.val.every(Boolean)){net.ms=Math.max(1,Math.round(now()-S.startAt));net.st='done';net.doneAt=now();$('clock').textContent=fmt(net.ms);say('Finished. Checking the times…')}
     publish();sync();
@@ -1492,7 +1530,7 @@ setInterval(()=>{
     if(!S.limit||document.hidden||dlg())return;
     if(t>=cutTill)S.left-=dt;$('timeFill').style.transform=`scaleX(${Math.max(0,S.left/(S.limit*1000))})`;$('timeBar').classList.toggle('low',s<6);
     if(s!==lastSec){lastSec=s;if(s<6&&s>0){snd.tick();an($('clock'),[{transform:'scale(1.4)'},{transform:'none'}],{duration:300},[{opacity:.4},{opacity:1}])}}
-    if(S.left<=0){const p=S.turn;S.score[p]--;if(S.miss)S.miss[p]++;S.last=null;nextTurn();popScore(p,'−1');rollScore(p,S.score[p],0);snd.wrong();say(`${next()} ${doer(p)} ran out of time and lost a point.`)}
+    if(S.left<=0){const p=S.turn;S.miss[p]++;S.last=null;nextTurn();snd.wrong();say(`${next()} ${doer(p)} ran out of time.`)}
     return;
   }
   const live=t>=S.startAt,lk=t<S.lock;
